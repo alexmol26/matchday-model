@@ -1,15 +1,8 @@
-import { store } from '../lib/util.mjs';
 import { gate } from '../lib/gate.mjs';
 import { member, stripeKey, prices } from '../lib/auth.mjs';
-import snapshot from '../lib/snapshot.json' with { type: 'json' };
-const KEYS = ['football', 'nfl', 'nba', 'nhl', 'rugby', 'racing'];
+import { loadSections } from '../lib/sections.mjs';
 export default async (req) => {
-  const secs = {};
-  try {
-    const s = store();
-    await Promise.all(KEYS.map(async (k) => { const v = await s.get('sec-' + k, { type: 'json' }); if (v) secs[k] = v; }));
-  } catch {}
-  for (const k of KEYS) if (!secs[k] && snapshot.sections[k]) secs[k] = snapshot.sections[k];
+  const secs = await loadSections();
   const payments = !!stripeKey();
   const m = await member(req);
   // Until payments are switched on, everything stays open.

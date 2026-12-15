@@ -186,3 +186,17 @@ footer h3{color:var(--on);font-size:15px;margin-bottom:8px}
 :root[data-skin=black] .race li .rb i{background:var(--chalk)}
 :root[data-skin=black] .cal .tr i{background:light-dark(#111,#ffd400)}
 :root[data-skin=black] .btn.dark{background:#111;color:#ffd400}
+
+/* picks game */
+.gstat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;background:var(--field);color:var(--on);border-radius:16px;padding:20px 24px;margin:22px 0 12px}
+.gstat div{font-size:14px;color:var(--onmute)}.gstat strong{display:block;font:800 40px var(--hf);font-stretch:var(--hs);line-height:1;color:var(--chalk)}
+.gbar{height:12px;background:#ffffff22;border-radius:99px;overflow:hidden;margin-bottom:6px}.gbar i{display:block;height:100%;background:var(--chalk);border-radius:99px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.grow{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;display:grid;gap:10px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);min-height:36px}
+.gopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.gopt{display:grid;gap:2px;text-align:left;min-height:56px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--bd);background:var(--soft);color:var(--ink);cursor:pointer;font:inherit}
+.gopt span{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gopt b{font-size:13px;color:var(--acc)}
+.gopt:hover:not([disabled]){border-color:var(--acc)}.gopt[disabled]{cursor:default;opacity:.6}.gopt.on{opacity:1;border-color:var(--chalk);background:var(--chalk);color:var(--onchalk)}.gopt.on b{color:var(--onchalk)}
+#gMore{margin-top:16px}
+@media(max-width:600px){.gstat{grid-template-columns:1fr 1fr}.gprog{grid-column:1/-1;order:3}}

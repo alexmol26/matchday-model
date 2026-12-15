@@ -42,3 +42,7 @@ Environment variables (Netlify > Project configuration > Environment variables):
 In Stripe, turn on the customer portal (Settings > Billing > Customer portal) so members can cancel and update cards from "Manage billing".
 
 Functions: `subscribe` (Stripe Checkout for either plan), `welcome` (confirms payment, sets the cookie), `upgrade` (Plus to Premium with proration), `me`, `portal`, `login`, `logout`. Plans are re-checked with Stripe every 6 hours, so a cancelled plan locks again on its own.
+
+## Free picks game
+
+`/api/picks` (GET games and your picks, POST a pick) and `/api/unlock` (spend tokens). Players are anonymous: a signed cookie per device, records in the Netlify Blobs store `picks`. A right pick earns `10 / chance` tokens (bookmaker odds when available, otherwise the model), between 11 and 200. 5 picks a day, 500 tokens unlocks one game's full Premium prediction. New players are limited to 3 per connection per day. `settle-picks` runs every 3 hours and pays out from the latest results; unsettled picks are voided after 6 days. Settings are at the top of `netlify/lib/picks.mjs`.

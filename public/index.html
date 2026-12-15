@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-IE" data-skin="black"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sixty Forty</title>
-<meta name="claude:search" content="A sports predictions website with win chances from statistical models for European football leagues, the NFL, NBA, NHL, rugby union and UK and Irish horse racing, with a free tier and Plus and Premium monthly memberships, installable as a home-screen app on phones. Every prediction has a predicted score and a "how we got this" bubble with the real data behind it. Each sport shows an honest track record against bookmaker odds, plus an 18+ safer gambling section. Bold, official sports look in black with bright yellow accents, white pages and tall condensed headings.">
+<meta name="claude:search" content="A sports predictions website with win chances from statistical models for European football leagues, the NFL, NBA, NHL, rugby union and UK and Irish horse racing, with a free tier, Plus and Premium monthly memberships, and a free-to-play picks game where right picks earn tokens, installable as a home-screen app on phones. Every prediction has a predicted score and a "how we got this" bubble with the real data behind it. Each sport shows an honest track record against bookmaker odds, plus an 18+ safer gambling section. Bold, official sports look in black with bright yellow accents, white pages and tall condensed headings.">
 <meta name="description" content="Sports predictions with an honest track record: football, NFL, NBA, NHL, rugby and horse racing. Free and Premium. 18+.">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Sixty Forty"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,7 +11,7 @@
 </head><body>
 <header class="top"><div class="wrap">
  <a class="brand" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="lg-bg" width="100" height="100" rx="22" stroke="#ffffff33" stroke-width="1.5"/><g transform="translate(12 12) scale(.76)"><path class="lg-b" d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z"/><path class="lg-a" d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z"/><path class="lg-s" d="M50 12 V50 L72.3 80.7" fill="none" stroke-width="5" stroke-linejoin="round"/></g></svg><span>sixty<i>/</i>forty</span></a>
- <nav aria-label="Main"><a href="#predictions">Predictions</a><a href="#record">Track record</a><a href="#pricing">Plans</a><a href="#how">How it works</a><a href="/account.html" id="acctLink">Sign in</a><span class="age" title="Adults only">18+</span></nav>
+ <nav aria-label="Main"><a href="#predictions">Predictions</a><a href="#record">Track record</a><a href="#game">Free game</a><a href="#pricing">Plans</a><a href="#how">How it works</a><a href="/account.html" id="acctLink">Sign in</a><span class="age" title="Adults only">18+</span></nav>
 </div></header>
 
 <section class="band hero"><div class="wrap">
@@ -37,6 +37,25 @@
  <div class="key" id="key"></div>
  <div id="list"></div>
  <div id="locked"></div>
+</div></section>
+
+<section class="band game" id="game"><div class="wrap">
+ <h2>Free picks game</h2>
+ <p class="sub">Pick the winners, earn tokens when you're right, and spend 500 tokens to unlock the full Premium prediction for any game. No money involved: it's free to play, and tokens can't be bought, sold or swapped for cash.</p>
+ <div class="gstat">
+  <div><strong id="gTok">0</strong>tokens</div>
+  <div class="gprog"><div class="gbar"><i id="gBar" style="width:0%"></i></div><span id="gNext">500 tokens unlocks a Premium prediction</span></div>
+  <div><strong id="gLeft">5</strong>picks left today</div>
+ </div>
+ <p class="small" id="gRule">A right pick earns 10 tokens divided by the chance of that result, using bookmaker odds where we have them and the model's chance where we don't. A 70% favourite earns 14 tokens and a 10% outsider earns 100, so on average it takes about 50 picks to unlock one Premium prediction. You get 5 picks a day and tokens are saved on this device.</p>
+ <div class="chips" id="gChips" role="group" aria-label="Sport for picks"></div>
+ <div id="gList"></div>
+ <button class="btn ghost" type="button" id="gMore" hidden>Show more games</button>
+ <div class="msg" id="gMsg" role="status" aria-live="polite"></div>
+ <div class="cols" style="margin-top:34px">
+  <div><h3>Your picks</h3><div class="res" id="gMine" style="grid-template-columns:minmax(0,1fr)"></div></div>
+  <div><h3>Your unlocked predictions</h3><div id="gUnl"></div></div>
+ </div>
 </div></section>
 
 <section class="band rec" id="record"><div class="wrap">
@@ -291,7 +310,49 @@ async function load(){
  if(window.__SNAP)return window.__SNAP;
  const r=await fetch('/api/site',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw new Error(r.status);return r.json();
 }
-function start(d){D=d;const h=location.hash.slice(1);if(ORDER.some(o=>o[0]==h))sport=h;renderHero();renderPlan();render()}
+function start(d){D=d;if(window.__gameLoad&&!window.__gameStarted){window.__gameStarted=1;setTimeout(window.__gameLoad,0)}const h=location.hash.slice(1);if(ORDER.some(o=>o[0]==h))sport=h;renderHero();renderPlan();render()}
+
+{// Free picks game
+ const G={data:null,sport:'all',show:20};
+ const SPN={all:'All',football:'Football',nfl:'NFL',nba:'NBA',nhl:'NHL',rugby:'Rugby'};
+ const mock=()=>{const P=window.__P;const rw=p=>Math.max(11,Math.min(200,Math.round(10/Math.max(p,.01))));const out=[];
+  for(const sp of ['football','nfl','nba','nhl','rugby']){const s=P.sections[sp];if(!s)continue;for(const l of s.leagues)for(const f of l.fixtures){const two=sp!='football';const P2=f.mk||f.p;out.push({fid:[sp,l.code,f.date,f.h,f.a].join('|'),sport:sp,lg:l.name,code:l.code,date:f.date,time:f.time,h:f.h,a:f.a,two,src:f.mk?'odds':'model',rewards:P2.map((p,i)=>two&&i==1?null:rw(p)),_f:{...f,lg:l.name,lw:l.why,lt:l.track,sport:sp}})}}
+  out.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));return out};
+ const M={me:{tokens:0,left:5,picks:[],unlocks:[]},unlocked:[]};
+ async function api(method,url,body){
+  if(window.__PREVIEW){G.all=G.all||mock();
+   if(url=='/api/picks'&&method=='POST'){const g=G.all.find(x=>x.fid==body.fid);if(M.me.left<=0)return{...wrap(),error:"That's your 5 picks for today. More tomorrow."};M.me.picks.unshift({...g,choice:body.choice,reward:g.rewards[body.choice],status:'open'});M.me.left--;return wrap()}
+   if(url=='/api/unlock'){return{error:'You need 500 tokens. You have '+M.me.tokens+'.'}}
+   return wrap()}
+  const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});return r.json()}
+ const wrap=()=>({unlockCost:500,daily:5,me:M.me,games:G.all.map(({_f,...g})=>g),unlocked:M.unlocked});
+ const label=(g,i)=>i==0?g.h:i==1?'Draw':g.a;
+ function render(){const d=G.data;if(!d)return;const me=d.me,cost=d.unlockCost;
+  $('gTok').textContent=me.tokens.toLocaleString('en-IE');$('gLeft').textContent=me.left;
+  $('gBar').style.width=Math.min(100,me.tokens/cost*100)+'%';
+  $('gNext').textContent=me.tokens>=cost?'You can unlock a Premium prediction now: tap "Unlock" on any game':`${cost-me.tokens} more tokens to unlock a Premium prediction`;
+  const have=new Set(d.games.map(g=>g.sport));const sports=['all',...['football','nfl','nba','nhl','rugby'].filter(k=>have.has(k))];
+  $('gChips').innerHTML=sports.map(k=>`<button id="gc-${k}" data-g="${k}" aria-pressed="${k==G.sport}">${SPN[k]}</button>`).join('');
+  const picked=new Map(me.picks.map(p=>[p.fid,p]));const unl=new Set(me.unlocks);
+  const list=d.games.filter(g=>G.sport=='all'||g.sport==G.sport);const shown=list.slice(0,G.show);
+  const days=[...new Set(shown.map(g=>localDate(g.date,g.time)))];
+  $('gList').innerHTML=days.map(dd=>`<div class="day">${esc(dLong(dd))}</div><div class="glist">${shown.filter(g=>localDate(g.date,g.time)==dd).map(g=>{const pk=picked.get(g.fid);
+   const opts=(g.two?[0,2]:[0,1,2]).map(i=>`<button type="button" class="gopt${pk&&pk.choice==i?' on':''}" data-fid="${esc(g.fid)}" data-c="${i}" ${pk||me.left<=0?'disabled':''}><span>${esc(label(g,i))}</span><b>${g.rewards[i]} tokens</b></button>`).join('');
+   return `<div class="grow"><div class="gh"><span>${esc(g.lg)} · ${esc(kick(g.date,g.time)||'')}</span>${unl.has(g.fid)?'<span class="tag">Unlocked</span>':me.tokens>=cost?`<button class="btn" type="button" data-unlock="${esc(g.fid)}" style="min-height:36px;padding:0 12px">Unlock · ${cost}</button>`:''}</div><div class="gopts">${opts}</div>${pk?`<div class="small">Your pick: <b>${esc(label(g,pk.choice))}</b> for ${pk.reward} tokens if right.</div>`:''}</div>`}).join('')}</div>`).join('')||'<div class="empty">No games open for picks right now. Check back soon.</div>';
+  $('gMore').hidden=list.length<=G.show;
+  const st={open:['Waiting',''],won:['Right','ok'],lost:['Wrong','no'],void:['Void','']};
+  $('gMine').innerHTML=me.picks.length?me.picks.slice(0,15).map(p=>`<div><span>${esc(p.h)} v ${esc(p.a)}${p.score?` (${p.score[0]}-${p.score[1]})`:''}<br><small>Picked ${esc(label(p,p.choice))} · ${p.status=='won'?'+'+p.reward:p.reward} tokens</small></span><span class="${st[p.status][1]}">${st[p.status][0]}</span></div>`).join(''):'<p class="sub">No picks yet. Choose a winner above to start.</p>';
+  $('gUnl').innerHTML=d.unlocked.length?'<div class="grid">'+d.unlocked.map(f=>{const sv=sport;sport=f.sport;const h=card(f,f.sport!='football');sport=sv;return h}).join('')+'</div>':`<p class="sub">Unlock a game with ${cost} tokens to see its full Premium prediction here.</p>`;
+ }
+ async function load(){try{G.data=await api('GET','/api/picks');render()}catch(_){$('gList').innerHTML='<div class="empty">The picks game could not be loaded. Please try again shortly.</div>'}}
+ $('gChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.sport=b.dataset.g;G.show=20;render()});
+ $('gMore').addEventListener('click',()=>{G.show+=20;render()});
+ $('game').addEventListener('click',async e=>{const o=e.target.closest('.gopt'),u=e.target.closest('[data-unlock]'),m=$('gMsg');if(!o&&!u)return;m.className='msg';
+  if(o){o.disabled=true;const j=await api('POST','/api/picks',{fid:o.dataset.fid,choice:+o.dataset.c});if(j.games)G.data=j;if(j.error){m.className='msg err';m.textContent=j.error}else m.textContent='Pick saved. Tokens are added automatically once the result is in.';render()}
+  if(u){const j=await api('POST','/api/unlock',{fid:u.dataset.unlock});if(j.error){m.className='msg err';m.textContent=j.error;return}m.textContent='Unlocked. The full prediction is in "Your unlocked predictions".';load()}});
+ $('gUnl').addEventListener('click',e=>{const b=e.target.closest('.info');if(!b)return;const p=b.closest('.m').querySelector('.bub');const o=b.getAttribute('aria-expanded')!='true';b.setAttribute('aria-expanded',o);p.hidden=!o});
+ window.__gameLoad=load;
+}
 window.__start=start;
 {let deferred=null;const btn=$('getApp'),steps=$('appSteps');
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
