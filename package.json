@@ -1,0 +1,9 @@
+{
+  "name": "matchday-model",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13",
+    "@netlify/functions": "^5.1.0"
+  }
+}

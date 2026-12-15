@@ -1,0 +1,23 @@
+import { fit, predict, backtest, DAY } from './margin.mjs';
+import { r3, iso, scorecard, calibration } from './util.mjs';
+export const SETTINGS = { NFL: { half: 120, lambda: 2 }, NBA: { half: 60, lambda: 8 }, NHL: { half: 90, lambda: 8 }, RUGBY: { half: 120, lambda: 3 } };
+const two = (oH, oA) => { if (!(oH > 1 && oA > 1)) return null; const s = 1 / oH + 1 / oA; return [1 / oH / s, 0, 1 / oA / s]; };
+// games for one competition (or a pool), returns league block. `only` limits fixtures/track to one competition inside a pool.
+export function buildMargin({ code, name, games, now, opt, only = null, label = null }) {
+  const played = games.filter((g) => g.hs != null);
+  const season = played.filter((g) => g.t > now - 200 * DAY && (!only || g.lg === only));
+  const from = season.length ? season[0].t + 21 * DAY : now;
+  const bt = from < now ? backtest(games, from, now + DAY, opt).filter((r) => !only || r.m.lg === only) : [];
+  const rows = bt.filter((r) => r.m.hs !== r.m.as).map(({ m, p }) => ({ p: [p.pH, 0, p.pA], o: m.hs > m.as ? 0 : 2, mk: two(m.oH, m.oA), odds: m.oH ? [m.oH, 0, m.oA] : null, m, pp: p }));
+  const last = rows.length ? Math.max(...rows.map((r) => r.m.t)) : 0;
+  const recent = rows.filter((r) => r.m.t > last - 3 * DAY).map(({ m, p }) => ({ date: iso(m.t), h: m.h, a: m.a, s: [m.hs, m.as], p: p.map(r3) }));
+  const M = fit(games, now, opt);
+  const fixtures = games.filter((g) => g.hs == null && g.t >= now - 3 * 3600e3 && g.t <= now + 10 * DAY && (!only || g.lg === only)).sort((a, b) => a.t - b.t).map((g) => {
+    const p = predict(M, g.h, g.a, g.n); const mk = two(g.oH, g.oA);
+    return { date: iso(g.t), time: new Date(g.t).toISOString().slice(11, 16), h: g.h, a: g.a, round: g.round || '', p: [r3(p.pH), 0, r3(p.pA)], score: [Math.round(p.sh), Math.round(p.sa)], margin: Math.round(p.margin * 10) / 10, total: Math.round(p.total * 10) / 10, mk: mk && mk.map(r3), new: !(g.h in M.O) || !(g.a in M.O) }; });
+  return { code, name: label || name, track: scorecard(rows), bins: calibration(rows), recent, fixtures, dataTo: played.length ? iso(played[played.length - 1].t) : null, _rows: rows.map((r) => ({ p: r.p, o: r.o, mk: r.mk, odds: r.odds })) };
+}
+export function section(sport, name, leagues, now, extra = {}) {
+  const all = leagues.flatMap((l) => l._rows || []); for (const l of leagues) delete l._rows;
+  return { sport, name, updated: new Date(now).toISOString(), track: scorecard(all), bins: calibration(all), leagues, ...extra };
+}

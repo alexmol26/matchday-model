@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matchday Model</title>
+<meta name="claude:search" content="A sports predictions website with win chances from statistical models for football leagues across Europe, the NFL, NBA, NHL, rugby union and UK and Irish horse racing. Each sport has an honest track record compared with bookmaker odds and an 18+ safer gambling section. Floodlit-pitch look in deep green with white and yellow.">
+<meta name="description" content="Free sports predictions with an honest track record: football, NFL, NBA, NHL, rugby and horse racing. 18+.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1f14;--deep:#06140d;--ink:#f3f7f4;--mute:#a9c2b3;--acc:#ffd23f;--home:#ffd23f;--draw:#8fa89a;--away:#5ec8ff;--card:#0f2a1c;--bd:#1f4630}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px}
+a{color:var(--acc)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);border-bottom:1px solid var(--bd);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap}
+nav b{font:800 24px "Barlow Condensed",sans-serif;margin-right:auto}nav b i{color:var(--acc);font-style:normal}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}nav a:hover{color:var(--acc)}
+.age{border:2px solid var(--acc);color:var(--acc);border-radius:99px;padding:1px 9px;font-weight:600;font-size:14px}
+.hero{background:radial-gradient(ellipse at 50% -10%,#2f8a58 0,transparent 60%),var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:var(--mute);font-size:18px;max-width:34em}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:22px}.stats div{font-size:14px;color:var(--mute)}.stats strong{display:block;font:800 40px "Barlow Condensed",sans-serif;color:var(--ink)}
+.pitch{position:relative;aspect-ratio:1.55;border-radius:10px;background:repeating-linear-gradient(90deg,#17673c 0 9%,#135a34 9% 18%);box-shadow:0 30px 60px #0008;overflow:hidden}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+.feat{position:absolute;left:6%;right:6%;bottom:7%;background:#06140de6;border-radius:8px;padding:14px 16px}
+.feat .lab{font-size:14px;color:var(--mute)}.feat .tm{display:flex;justify-content:space-between;gap:10px;font:800 clamp(20px,3vw,30px) "Barlow Condensed",sans-serif;margin:2px 0 8px}
+.bar{display:flex;height:30px;border-radius:5px;overflow:hidden;font:600 14px Barlow,sans-serif}
+.bar span{display:flex;align-items:center;justify-content:center;color:#06140d;white-space:nowrap;overflow:hidden}
+.bar .h{background:var(--home)}.bar .d{background:var(--draw)}.bar .a{background:var(--away)}
+.key{display:flex;gap:14px;font-size:14px;color:var(--mute);margin:4px 0 0;flex-wrap:wrap}.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.sports{position:sticky;top:56px;z-index:4;background:var(--bg);border-bottom:1px solid var(--bd);padding:10px max(5vw,16px)}
+.sports .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 18px}
+.sports button,.chips button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;flex:none}
+.sports button[aria-pressed=true]{background:var(--acc);color:#06140d;border-color:var(--acc)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#06140d;border-color:var(--ink)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--away);outline-offset:2px}
+.sub{color:var(--mute)}
+.day{font:800 22px "Barlow Condensed",sans-serif;margin:26px 0 10px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.m{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px 16px}
+.m .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.m .tm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:8px 0 10px;font-weight:600;font-size:17px}
+.m .tm span:last-child{text-align:right}.m .tm em{font-style:normal;color:var(--mute);font-size:14px}
+.m dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0;font-size:14px}
+.m dt{color:var(--mute)}.m dd{margin:0;font-weight:600}
+.pk{margin-top:10px;font-size:14px;color:var(--mute)}.pk b{color:var(--ink)}
+.race{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px 16px}
+.race ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.race li{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.race li .rb{grid-column:1/-1;height:6px;background:#1c3d2b;border-radius:3px;overflow:hidden}.race li .rb i{display:block;height:100%;background:var(--acc)}
+.race small{color:var(--mute)}
+.empty{background:var(--card);border:1px dashed var(--bd);border-radius:8px;padding:22px;color:var(--mute);max-width:70ch}
+.light{background:#f3f7f4;color:#0a1f14}.light .sub{color:#3d5547}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin:22px 0}
+.big div{border-top:4px solid #0a1f14;padding-top:10px}.big strong{display:block;font:800 50px "Barlow Condensed",sans-serif;line-height:1}
+.big .warn{border-color:#d8342a}.big .warn strong{color:#c22a20}
+.cal{display:grid;gap:10px;margin:14px 0 26px}
+.cal .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.cal .tr{position:relative;height:24px;background:#dbe6df;border-radius:4px}
+.cal .tr i{position:absolute;inset:0 auto 0 0;background:#145c35;border-radius:4px}
+.cal .tr u{position:absolute;top:-4px;bottom:-4px;width:3px;background:#d8342a}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #cfdcd4}th{font-weight:600;color:#3d5547}
+.ok{color:#11793f;font-weight:600}.no{color:#c22a20;font-weight:600}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 22px;font-size:15px}
+.res div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-bottom:1px solid #cfdcd4;padding:7px 0}
+.res small{color:#3d5547}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:22px}
+.steps div{background:var(--card);border-radius:8px;padding:16px}.steps p{color:var(--mute);margin:6px 0 0}
+.safe{background:var(--acc);color:#06140d}.safe p,.safe li{max-width:64ch}.safe a{color:#06140d;font-weight:600}
+footer{background:var(--deep);color:var(--mute);font-size:14px}
+@media(max-width:820px){.hero .wrap,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav{position:static}.sports{top:0}nav .wrap{gap:4px 16px}table{font-size:13px}.m dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<nav><div class="wrap"><b>Matchday<i> Model</i></b><a href="#predictions">Predictions</a><a href="#record">Track record</a><a href="#how">How it works</a><a href="#safe">Play safe</a><span class="age" title="Adults only">18+</span></div></nav>
+
+<header class="band hero"><div class="wrap">
+ <div>
+  <h1>Sports predictions with an honest scorecard</h1>
+  <p>Win chances for football across Europe, the NFL, NBA, NHL, rugby and UK and Irish horse racing, worked out by statistical models and refreshed every day. Every sport shows how often its model has been right, including when the bookmakers did better.</p>
+  <div class="stats" id="heroStats"></div>
+ </div>
+ <div class="pitch" aria-label="Featured match">
+  <svg viewBox="0 0 155 100" preserveAspectRatio="none" fill="none" stroke="#d9f2e3" stroke-opacity=".75" stroke-width=".6"><rect x="4" y="4" width="147" height="92"/><line x1="77.5" y1="4" x2="77.5" y2="96"/><circle cx="77.5" cy="50" r="12"/><circle cx="77.5" cy="50" r=".9" fill="#d9f2e3"/><rect x="4" y="27" width="22" height="46"/><rect x="129" y="27" width="22" height="46"/><rect x="4" y="39" width="8" height="22"/><rect x="143" y="39" width="8" height="22"/><path d="M26 41a12 12 0 0 1 0 18M129 41a12 12 0 0 0 0 18"/></svg>
+  <div class="feat" id="feat"><div class="lab">Loading predictions…</div></div>
+ </div>
+</div></header>
+
+<div class="sports" id="predictions"><div class="wrap" id="sports" role="group" aria-label="Sport"></div></div>
+
+<section class="band"><div class="wrap">
+ <h2 id="secTitle">Upcoming</h2>
+ <p class="sub" id="secNote"></p>
+ <div class="chips" id="chips" role="group" aria-label="Competition"></div>
+ <div class="key" id="key"></div>
+ <div id="list"></div>
+</div></section>
+
+<section class="band light" id="record"><div class="wrap">
+ <h2 id="recTitle">Track record</h2>
+ <p class="sub" id="recSub"></p>
+ <div class="big" id="big"></div>
+ <div class="cols" id="recCols">
+  <div><h3>Does a 60% chance really mean 60%?</h3>
+   <p class="sub">Green is how often the model's favourite actually won. The red mark is what the model said it would be. Close together means the percentages can be trusted.</p>
+   <div class="cal" id="cal"></div></div>
+  <div><h3>By competition</h3>
+   <div class="scroll"><table><thead><tr><th>Competition</th><th>Tested</th><th>Model right</th><th>Bookies right</th></tr></thead><tbody id="lgT"></tbody></table></div></div>
+ </div>
+ <h3 style="margin-top:28px" id="lastH">Latest results: what the model said</h3>
+ <p class="sub">Each prediction was made before the game, using only earlier results.</p>
+ <div class="res" id="res"></div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+ <h2>How the predictions are made</h2>
+ <div class="steps">
+  <div><h3>Football</h3><p>Each team gets attack and defence ratings learned from goals and bookmaker prices, with recent games counting more. A Poisson model then gives the chance of every scoreline, which adds up to home, draw, away, over 2.5 goals and both teams to score.</p></div>
+  <div><h3>NFL, NBA, NHL and rugby</h3><p>Each team gets an offence and defence rating from points scored and conceded, with home advantage and recent games weighted more. The predicted margin and how much results usually vary give each side's win chance.</p></div>
+  <div><h3>Horse racing</h3><p>Each runner is scored on official rating against the field, recent finishing positions and time off. Scores become win chances that add up to 100%. Once 150 races have results, the weights are re-learned from them automatically.</p></div>
+  <div><h3>Tested fairly</h3><p>Track records are walk-forward tests: each week the model is refitted using only games already played, then predicts the following week. Horse racing counts only chances shown before each race.</p></div>
+ </div>
+ <p class="sub" style="margin-top:22px;max-width:72ch">Sport is random. Even a 70% favourite loses about three times in ten. These are probabilities for interest, not tips or guaranteed wins, and nothing here is financial advice. Injuries, team news and non-runners are not included unless the bookmaker prices already reflect them.</p>
+</div></section>
+
+<section class="band safe" id="safe"><div class="wrap">
+ <h2>18+ only. Please play safe.</h2>
+ <p>No model can reliably beat the bookmakers. Their margin means most people who bet lose money over time.</p>
+ <ul><li>Only bet what you can afford to lose, and set a limit before you start.</li><li>Never chase losses or bet to make money you need.</li><li>Take a break if it stops being fun.</li></ul>
+ <p>Free, confidential help in Ireland: <a href="https://gamblingcare.ie/get-help/">gamblingcare.ie</a> (gamblingcare.ie/get-help), <a href="https://www.problemgambling.ie/">problemgambling.ie</a>, and the <a href="https://www.grai.ie/gambling-safety/get-support/get-help">Gambling Regulatory Authority of Ireland</a>. HSE Drugs and Alcohol Helpline, which also covers gambling: freephone 1800 459 459.</p>
+</div></section>
+
+<footer class="band"><div class="wrap" id="foot">Matchday Model is an independent statistics site. It is not a bookmaker and takes no bets. 18+ only.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=x=>x==null?'–':Math.round(x*100)+'%';
+const dLong=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+const dShort=s=>new Date(s).toLocaleDateString('en-IE',{day:'numeric',month:'short',timeZone:'Europe/Dublin'});
+const kick=(date,time)=>{if(!time)return '';const t=new Date(date+'T'+time+':00Z');return isNaN(t)?'':t.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Dublin'})};
+const localDate=(date,time)=>{if(!time)return date;const t=new Date(date+'T'+time+':00Z');if(isNaN(t))return date;return t.toLocaleDateString('en-CA',{timeZone:'Europe/Dublin'})};
+const ORDER=[['football','Football'],['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['rugby','Rugby'],['racing','Horse racing']];
+let D=null,sport='football',comp='all';
+const bar=(p,two)=>{const parts=two?[['h',p[0]],['a',p[2]]]:[['h',p[0]],['d',p[1]],['a',p[2]]];return `<div class="bar" role="img" aria-label="${two?'':'Draw '+pc(p[1])+', '}Home ${pc(p[0])}, away ${pc(p[2])}">${parts.map(([c,v])=>`<span class="${c}" style="flex-basis:${v*100}%">${v>.12?pc(v):''}</span>`).join('')}</div>`};
+const fav=(m)=>{const i=m.p.indexOf(Math.max(...m.p));return i==0?m.h+' win':i==1?'Draw':m.a+' win'};
+const outcome=m=>m.s[0]>m.s[1]?0:m.s[0]==m.s[1]?1:2;
+function sec(){return D.sections[sport]}
+function comps(){const s=sec();return s&&s.leagues?s.leagues:[]}
+function renderSports(){$('sports').innerHTML=ORDER.map(([k,n])=>`<button id="sp-${k}" data-k="${k}" aria-pressed="${k==sport}">${n}</button>`).join('')}
+function renderList(){
+ const s=sec();const two=sport!='football';
+ $('key').innerHTML=sport=='racing'?'':`<span><i style="background:var(--home)"></i>Home win</span>${two?'':'<span><i style="background:var(--draw)"></i>Draw</span>'}<span><i style="background:var(--away)"></i>Away win</span>`;
+ if(!s){$('secTitle').textContent='Coming soon';$('chips').innerHTML='';$('secNote').textContent='';$('list').innerHTML='<div class="empty">This sport will appear after the next daily refresh.</div>';return}
+ if(sport=='racing')return renderRacing(s);
+ const L=comps();if(comp!='all'&&!L.some(l=>l.code==comp))comp='all';
+ $('chips').innerHTML=L.length>1?[['all','All']].concat(L.map(l=>[l.code,l.name])).map(([k,n])=>`<button id="c-${esc(k)}" data-c="${esc(k)}" aria-pressed="${k==comp}">${esc(n)}</button>`).join(''):'';
+ const ms=L.filter(l=>comp=='all'||l.code==comp).flatMap(l=>l.fixtures.map(f=>({...f,lg:l.name,ld:localDate(f.date,f.time)}))).sort((a,b)=>(a.ld+(a.time||'')).localeCompare(b.ld+(b.time||'')));
+ $('secTitle').textContent='Upcoming '+(ORDER.find(o=>o[0]==sport)[1]=='Football'?'football':ORDER.find(o=>o[0]==sport)[1]);
+ const loading=s.loading?` Still loading earlier results (${s.loading} days to go), so ratings will sharpen over the next day.`:'';
+ $('secNote').textContent=`${ms.length} games in the next fortnight. Updated ${dShort(s.updated)}.${loading} Kick-off times are Irish time.`;
+ const days=[...new Set(ms.map(m=>m.ld))];
+ $('list').innerHTML=days.map(d=>`<div class="day">${esc(dLong(d))}</div><div class="grid">${ms.filter(m=>m.ld==d).map(m=>card(m,two)).join('')}</div>`).join('')||'<div class="empty">No games in the next two weeks for this choice. Some competitions are on a break.</div>';
+}
+function card(m,two){
+ const k=kick(m.date,m.time);
+ const mk=m.mk?`<div class="pk">Bookmakers: ${two?`${pc(m.mk[0])} / ${pc(m.mk[2])}`:`${pc(m.mk[0])} / ${pc(m.mk[1])} / ${pc(m.mk[2])}`}</div>`:'';
+ const dl=two?`<div><dt>Predicted score</dt><dd>${m.score[0]}-${m.score[1]}</dd></div><div><dt>Margin</dt><dd>${m.margin>0?'+':''}${m.margin}</dd></div><div><dt>Total points</dt><dd>${m.total}</dd></div><div><dt>Kick-off</dt><dd>${esc(k||'TBC')}</dd></div>`
+  :`<div><dt>Exp. goals</dt><dd>${m.xg[0].toFixed(1)} – ${m.xg[1].toFixed(1)}</dd></div><div><dt>Likely score</dt><dd>${m.score[0]}-${m.score[1]}</dd></div><div><dt>Over 2.5</dt><dd>${pc(m.o25)}</dd></div><div><dt>Both score</dt><dd>${pc(m.btts)}</dd></div>`;
+ return `<article class="m"><div class="top"><span>${esc(m.lg)}</span><span>${esc(m.round||k)}</span></div><div class="tm"><span>${esc(m.h)}</span><em>v</em><span>${esc(m.a)}</span></div>${bar(m.p,two)}<dl>${dl}</dl><div class="pk">Most likely: <b>${esc(fav(m))}</b> (${pc(Math.max(...m.p))})${m.new?' · new team, less certain':''}</div>${mk}</article>`;
+}
+function renderRacing(s){
+ $('chips').innerHTML='';$('secTitle').textContent='Horse racing: UK and Ireland';
+ if(!s.connected){$('secNote').textContent='';$('list').innerHTML='<div class="empty">Racecards switch on once the free racing data account is connected. Until then there are no racing predictions, rather than made-up ones.</div>';return}
+ $('secNote').textContent=`${s.upcoming.length} races today and tomorrow. Updated ${dShort(s.updated)}. Times are as shown on the racecard.`;
+ const days=[...new Set(s.upcoming.map(r=>r.date))];
+ $('list').innerHTML=days.map(d=>`<div class="day">${esc(dLong(d))}</div><div class="grid">${s.upcoming.filter(r=>r.date==d).map(r=>`<article class="race"><div class="top" style="display:flex;justify-content:space-between;color:var(--mute);font-size:14px"><span>${esc(r.course)}</span><span>${esc(r.off)}</span></div><h3 style="margin:6px 0 2px;font-size:19px">${esc(r.name)}</h3><small>${esc([r.dist?r.dist+'f':'',r.type,r.cls,r.going].filter(Boolean).join(' · '))}</small><ol>${r.runners.slice(0,6).map(u=>`<li><span>${esc(u.h)}<br><small>${esc([u.j,u.form&&('form '+u.form)].filter(Boolean).join(' · '))}</small></span><b>${pc(u.p)}</b><span class="rb"><i style="width:${(u.p||0)*100}%"></i></span></li>`).join('')}</ol>${r.runners.length>6?`<small>+ ${r.runners.length-6} more runners</small>`:''}</article>`).join('')}</div>`).join('')||'<div class="empty">No UK or Irish racecards for today or tomorrow yet.</div>';
+}
+function renderRecord(){
+ const s=sec();
+ if(!s||(sport=='racing'&&!s.connected)){$('recTitle').textContent='Track record';$('recSub').textContent='Builds up once this sport has results.';$('big').innerHTML='';$('recCols').hidden=true;$('res').innerHTML='';$('lastH').hidden=true;return}
+ $('recCols').hidden=false;$('lastH').hidden=false;
+ if(sport=='racing'){const T=s.track;$('recCols').hidden=true;
+  $('recTitle').textContent=T.n?`Top pick won ${pc(T.hit)} of ${T.n} races`:'Racing track record starts today';
+  $('recSub').textContent=T.n?`A random pick would win about ${pc(T.base)} of the time. The model gave the eventual winner an average ${pc(T.pWin)} chance. Weights ${s.learned?'re-learned from stored results':'are starting values until 150 races have results'}.`:'Results are recorded after each race and the track record appears here as they come in.';
+  $('big').innerHTML=T.n?`<div><strong>${pc(T.hit)}</strong>top pick won</div><div><strong>${pc(T.top3)}</strong>winner in model's top three</div><div><strong>${pc(T.base)}</strong>random pick would win</div>`:'';
+  $('lastH').textContent='Latest races: what the model said';
+  $('res').innerHTML=(s.recent||[]).map(r=>`<div><span>${esc(r.course)} ${esc(r.off)}: ${esc(r.winner)} won<br><small>Top pick: ${esc(r.pick)} ${pc(r.pickP)}</small></span><span class="${r.ok?'ok':'no'}">${r.ok?'Right':'Wrong'}</span></div>`).join('');return}
+ const L=comps().filter(l=>comp=='all'||l.code==comp);const one=comp!='all'&&L.length==1;const T=one?L[0].track:s.track;const bins=one?L[0].bins:s.bins;const name=one?L[0].name:(ORDER.find(o=>o[0]==sport)[1]);
+ if(!T||!T.n){$('recTitle').textContent='Track record';$('recSub').textContent='Not enough games played yet this season to test the model.';$('big').innerHTML='';$('cal').innerHTML='';$('lgT').innerHTML='';$('res').innerHTML='';return}
+ const level=T.mhit==null?'':T.hit>=T.mhit+0.02?', ahead of the bookmakers':T.hit<=T.mhit-0.02?', behind the bookmakers':', level with the bookmakers';
+ $('recTitle').textContent=`${name}: right ${pc(T.hit)} of the time${level}`;
+ $('recSub').textContent=`Tested on ${T.n} games this season. `+(T.mhit!=null?`The bookmakers' favourite won ${pc(T.mhit)}. On the overall accuracy of the percentages the bookmakers were ${T.ll<=T.mll?'slightly worse':'better'}, which is normal: their prices include team news the model can't see.`:'No bookmaker odds are available to compare for this one.');
+ $('big').innerHTML=`<div><strong>${pc(T.hit)}</strong>model's favourite won</div>`+(T.mhit!=null?`<div><strong>${pc(T.mhit)}</strong>bookmakers' favourite won</div>`:'')+(T.ou!=null?`<div><strong>${pc(T.ou)}</strong>over/under 2.5 goals right</div>`:'')+(T.roi!=null?`<div class="warn"><strong>${T.roi<0?'−':'+'}${Math.abs(Math.round(T.roi*100))}%</strong>return from €1 on each of ${T.bets} "value" spots where the model disagreed with the bookies${T.roi<0?'. Disagreeing lost money.':'. A small sample; expect this to fall.'}</div>`:'');
+ $('cal').innerHTML=(bins||[]).map(b=>`<div class="row"><span>Said ${Math.round(b.lo*100)}–${b.hi>1?100:Math.round(b.hi*100)}%<br>${b.n} games</span><div class="tr" role="img" aria-label="Predicted ${pc(b.pred)}, actual ${pc(b.act)}"><i style="width:${b.act*100}%"></i><u style="left:${b.pred*100}%"></u></div></div>`).join('');
+ $('lgT').innerHTML=comps().map(l=>`<tr><td>${esc(l.name)}</td><td>${l.track.n}</td><td class="${l.track.mhit!=null&&l.track.hit>=l.track.mhit?'ok':''}">${pc(l.track.hit)}</td><td>${pc(l.track.mhit)}</td></tr>`).join('');
+ const rec=L.flatMap(l=>l.recent.map(r=>({...r,lg:l.name}))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,32);
+ const ok=rec.filter(r=>r.p.indexOf(Math.max(...r.p))==outcome(r)).length;
+ $('lastH').textContent=`Latest results: what the model said (${ok} of ${rec.length} right)`;
+ $('res').innerHTML=rec.map(r=>{const i=r.p.indexOf(Math.max(...r.p)),k=i==outcome(r);return `<div><span>${esc(r.h)} ${r.s[0]}-${r.s[1]} ${esc(r.a)}<br><small>${esc(r.lg)} · said ${esc(fav(r))} ${pc(r.p[i])}</small></span><span class="${k?'ok':'no'}">${k?'Right':'Wrong'}</span></div>`}).join('');
+}
+function renderHero(){
+ const secs=Object.values(D.sections);const games=secs.reduce((a,s)=>a+(s.leagues?s.leagues.reduce((b,l)=>b+l.fixtures.length,0):(s.upcoming||[]).length),0);
+ const tested=secs.reduce((a,s)=>a+((s.track&&s.track.n)||0),0);const comps=secs.reduce((a,s)=>a+(s.leagues?s.leagues.length:(s.connected?1:0)),0);
+ $('heroStats').innerHTML=`<div><strong>${games}</strong>games and races predicted</div><div><strong>${comps}</strong>competitions</div><div><strong>${tested.toLocaleString('en-IE')}</strong>results tested this season</div>`;
+ const fb=D.sections.football;const all=(fb?fb.leagues:[]).flatMap(l=>l.fixtures.map(f=>({...f,lg:l.name}))).sort((a,b)=>a.date.localeCompare(b.date));
+ if(!all.length){$('feat').innerHTML='<div class="lab">Fixtures appear here after the next refresh.</div>';return}
+ const lim=new Date(Date.parse(all[0].date)+6*864e5).toISOString().slice(0,10);
+ const f=all.filter(m=>m.date<=lim).sort((a,b)=>Math.abs(a.p[0]-a.p[2])-Math.abs(b.p[0]-b.p[2]))[0];
+ $('feat').innerHTML=`<div class="lab">Closest call this week · ${esc(f.lg)} · ${esc(dLong(f.date))}</div><div class="tm"><span>${esc(f.h)}</span><span>${esc(f.a)}</span></div>${bar(f.p)}`;
+}
+function render(){renderSports();renderList();renderRecord()}
+function route(){const h=location.hash.slice(1);if(ORDER.some(o=>o[0]==h)){sport=h;comp='all'}render()}
+$('sports').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sport=b.dataset.k;comp='all';try{history.replaceState(null,'','#'+sport)}catch(_){location.hash=sport}render()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;comp=b.dataset.c;renderList();renderRecord()});
+window.addEventListener('hashchange',route);
+async function load(){
+ if(window.__SNAP)return window.__SNAP;
+ let live=null;try{const r=await fetch('/api/site',{cache:'no-store'});if(r.ok){const j=await r.json();if(j.sections)live=j}}catch(e){}
+ let snap=null;try{snap=await (await fetch('snapshot.json')).json()}catch(e){}
+ if(!live)return snap;if(snap)for(const k in snap.sections)if(!live.sections[k])live.sections[k]=snap.sections[k];return live;
+}
+load().then(d=>{D=d;const h=location.hash.slice(1);if(ORDER.some(o=>o[0]==h))sport=h;renderHero();render()}).catch(()=>{$('list').innerHTML='<div class="empty">Predictions could not be loaded. Please try again shortly.</div>'});
+}
+</script></body></html>
