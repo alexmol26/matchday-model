@@ -1,10 +1,9 @@
-// Free picks game: no money involved. Players pick a winner; a right pick earns tokens.
-// Reward = 10 / chance of that result (bookmaker odds when we have them, otherwise the model),
+// Picks game for subscribers (and the free trial): no money involved. Players pick a winner; a right pick earns points.
+// Points = 10 / chance of that result (bookmaker odds when we have them, otherwise the model),
 // so a 70% favourite pays 14 and a 10% outsider pays 100. On average every pick is worth about
-// 10 tokens whatever you choose, so 500 tokens for a Premium prediction takes around 50 picks.
+// 10 points whatever you choose, so beating the average means you picked better than the odds.
 import { getStore } from '@netlify/blobs';
-import { current } from './users.mjs';
-export const UNLOCK_COST = 500;
+import { current, tierOf } from './users.mjs';
 export const DAILY_PICKS = 5;
 export const BASE = 10;
 export const MIN_REWARD = 11, MAX_REWARD = 200;
@@ -15,8 +14,8 @@ export const dublinDay = (t = Date.now()) => new Date(t).toLocaleDateString('en-
 export const kickoff = (f) => Date.parse(f.date + 'T' + (f.time || '12:00') + ':00Z');
 export const fid = (sport, code, f) => [sport, code, f.date, f.h, f.a].join('|');
 
-// Players are accounts: you need a free account to play, so tokens can't be farmed with fresh browsers.
-export async function playerId(req) { const u = await current(req); return u ? u.id : null; }
+// Players are accounts on the trial or a subscription. Returns {id, signedIn}: id is null for anyone else.
+export async function player(req) { const u = await current(req); return { id: u && tierOf(u) === 'premium' ? u.id : null, signedIn: !!u }; }
 export const blank = (id) => ({ id, created: Date.now(), tokens: 0, picks: [], unlocks: [] });
 
 // Every upcoming game players can pick (not started, within 7 days).
@@ -33,13 +32,6 @@ export function games(secs, now = Date.now()) {
     }
   }
   return out.sort((a, b) => a.t - b.t);
-}
-// The full fixture (for unlocking) from the ungated sections.
-export function findFixture(secs, id) {
-  const [sport, code] = id.split('|');
-  const l = secs[sport]?.leagues?.find((x) => x.code === code); if (!l) return null;
-  const f = l.fixtures.find((x) => fid(sport, code, x) === id);
-  return f ? { ...f, lg: l.name, lw: l.why, lt: l.track, sport } : null;
 }
 // Settles open picks from the latest results. Returns true when anything changed.
 export function settle(player, secs, now = Date.now()) {
@@ -61,6 +53,7 @@ export function settle(player, secs, now = Date.now()) {
 }
 export const todayCount = (player, now = Date.now()) => player.picks.filter((p) => dublinDay(p.at) === dublinDay(now)).length;
 export function view(player, now = Date.now()) {
-  if (!player) return { tokens: 0, left: DAILY_PICKS, picks: [], unlocks: [] };
-  return { tokens: player.tokens, left: Math.max(0, DAILY_PICKS - todayCount(player, now)), picks: player.picks.slice(-40).reverse(), unlocks: player.unlocks.map((u) => u.fid) };
+  if (!player) return { tokens: 0, left: DAILY_PICKS, picks: [], won: 0, settled: 0 };
+  const done = player.picks.filter((p) => p.status === 'won' || p.status === 'lost');
+  return { tokens: player.tokens, left: Math.max(0, DAILY_PICKS - todayCount(player, now)), picks: player.picks.slice(-40).reverse(), won: done.filter((p) => p.status === 'won').length, settled: done.length };
 }

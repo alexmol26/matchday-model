@@ -1,6 +1,6 @@
 # Sixty Forty
 
-Sports predictions with an honest track record, behind a free account, with one-time lifetime access for everything: football (18 European leagues), NFL, NBA, NHL, rugby union and UK & Irish horse racing. 18+.
+Sports predictions with an honest track record, for members on a 7-day free trial or a monthly or yearly subscription: football (18 European leagues), NFL, NBA, NHL, rugby union and UK & Irish horse racing. 18+.
 
 ## How it runs (Netlify, free plan)
 
@@ -24,27 +24,32 @@ Track records are walk-forward: each week the model is refitted on earlier games
 
 `node tools/snapshot.mjs <football csv files> --nfl games.csv --espn espn.txt --fixtures fixtures.json --now YYYY-MM-DD`
 
-## Accounts and lifetime access (Stripe, one payment)
+## Accounts, free trial and subscriptions (Stripe)
 
-- Signed out: nothing but the track record, the results carousel and the number of games waiting. No predictions are sent to the browser.
-- Free account (email and password, or Google): next 5 Premier League games and next 2 games in each other sport, with win chance and predicted score, plus the picks game.
-- Lifetime access (one payment, no subscription): every game in every sport, with expected goals, goal markets, margins, totals and horse racing.
+- Signed out, or signed in without a trial or plan: the track record, the results carousel and the number of games waiting. No upcoming predictions are sent to the browser.
+- Free trial (7 days, card taken on Stripe's page, nothing charged) and then a plan: EUR 7.99 a month or EUR 49.99 a year, renewing until cancelled. Members see every game in every sport, with all the detail, and the picks game.
+- One free trial per account. A later subscription starts paid. Two checkouts at once can't create two subscriptions: the newer one is cancelled.
 
-Early bird: the first 500 buyers pay EUR 39.99, then the price moves to EUR 64.99 by itself. The count is real (one record per paid checkout, minus refunds) and is kept private: the site and its API show the prices, never how many have sold. Gating happens on the server (`netlify/lib/gate.mjs`). Until `STRIPE_SECRET_KEY` is set, any signed-in account sees everything and the buy button says lifetime access opens soon.
+Gating happens on the server (`netlify/lib/gate.mjs`). Until `STRIPE_SECRET_KEY` is set, any signed-in account sees everything and the plan button says subscriptions open soon.
 
 Environment variables (Netlify > Project configuration > Environment variables):
 
-- `STRIPE_SECRET_KEY` (required for payments). Use a Stripe account separate from any other business, and check with Stripe that this use is allowed. No products need creating: each checkout sends its own one-time price.
-- `STRIPE_WEBHOOK_SECRET` (strongly recommended). In Stripe > Developers > Webhooks add the endpoint `https://<your site>/api/stripe-webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded` and `charge.dispute.created`, then copy its signing secret here. It grants access even if the buyer closes the tab, and removes access after a full refund or a dispute.
-- `EARLY_BIRD_PLACES`, `EARLY_PRICE_CENTS`, `LATER_PRICE_CENTS` (optional, defaults 500 / 3999 / 6499).
+- `STRIPE_SECRET_KEY` (required for payments). Use a Stripe account separate from any other business, and check with Stripe that this use is allowed. No products need creating: each checkout sends its own monthly or yearly price.
+- `STRIPE_WEBHOOK_SECRET` (required). In Stripe > Developers > Webhooks add the endpoint `https://<your site>/api/stripe-webhook` with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` and `customer.subscription.trial_will_end`, then copy its signing secret here. The site also re-checks each subscription with Stripe every 6 hours in case a message is missed.
+- `RESEND_API_KEY` and `MAIL_FROM` (recommended): the reminder email about 3 days before a trial ends (sent from the `trial_will_end` event), and password resets.
+- `MONTHLY_PRICE_CENTS`, `YEARLY_PRICE_CENTS`, `TRIAL_DAYS` (optional, defaults 799 / 4999 / 7). Existing subscribers keep their price; a new price applies to new checkouts only.
 - `SESSION_SECRET` (optional): a long random string that signs the sign-in cookie. Without it a random key is made and kept in the `users` Blobs store.
-- `RESEND_API_KEY` and `MAIL_FROM` (optional): "forgot password" emails. Without them the reset link is hidden.
 - `GOOGLE_CLIENT_ID` (optional): shows "Continue with Google". Create a Web client in Google Cloud and add your site address as an authorised JavaScript origin.
 
-Accounts live in the Netlify Blobs store `users` (scrypt password hashes, nothing in plain text). Limits: 5 sign-ups per connection per day, 40 sign-in tries per hour, and an account locks for 15 minutes after 10 wrong passwords. Changing or resetting a password signs out every other device.
+In Stripe, also:
 
-Functions: `signup`, `signin`, `logout`, `me`, `account` (change password, delete account), `reset`, `google`, `buy` (Stripe Checkout, one-time), `welcome` (confirms the payment and grants access), `stripe-webhook`.
+- Settings > Billing > Customer portal: turn it on, allow cancelling (at the end of the period), switching between the monthly and yearly prices, and updating the card. The account page's "Manage or cancel" button opens it.
+- Settings > Billing > Subscriptions and emails: turn on the emails for upcoming renewals, failed payments and receipts, and the free-trial reminder. Smart retries handle failed cards.
 
-## Free picks game
+Accounts live in the Netlify Blobs store `users` (scrypt password hashes, nothing in plain text). Limits: 5 sign-ups per connection per day, 40 sign-in tries per hour, and an account locks for 15 minutes after 10 wrong passwords. Changing or resetting a password signs out every other device. Deleting an account cancels its subscription first.
 
-`/api/picks` (GET games and your picks, POST a pick) and `/api/unlock` (spend tokens). Players need a free account; records are kept per account in the Netlify Blobs store `picks`. A right pick earns `10 / chance` tokens (bookmaker odds when available, otherwise the model), between 11 and 200. 5 picks a day, 500 tokens unlocks one game's full prediction. `settle-picks` runs every 3 hours and pays out from the latest results; unsettled picks are voided after 6 days. Settings are at the top of `netlify/lib/picks.mjs`.
+Functions: `signup`, `signin`, `logout`, `me`, `account` (change password, delete account), `reset`, `google`, `subscribe` (Stripe Checkout, subscription with trial), `welcome` (confirms the checkout and unlocks), `portal` (Stripe billing page), `stripe-webhook`.
+
+## Picks game (members)
+
+`/api/picks` (GET games and your picks, POST a pick). Players need the free trial or a plan (the points on offer would give the model's chances away); records are kept per account in the Netlify Blobs store `picks`. A right pick earns `10 / chance` points (bookmaker odds when available, otherwise the model), between 11 and 200. 5 picks a day. Points are a score only; there is no unlock, since members already see every prediction. `settle-picks` runs every 3 hours and pays out from the latest results; unsettled picks are voided after 6 days. Settings are at the top of `netlify/lib/picks.mjs`.

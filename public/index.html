@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en-IE" data-skin="black"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sixty Forty</title>
-<meta name="claude:search" content="A sports predictions website, Sixty Forty, in black and bright yellow. A sales-style landing page: a yellow announcement bar for an early-bird lifetime offer (€39.99 once for the first 500 members, then €64.99) a sticky header, a big black hero headline, three step cards, a carousel of real recent calls marked right or wrong, a pricing card, a 'what does a percentage really mean' slider calculator, a free picks game, an honest track record against bookmakers, FAQs and a rounded yellow footer. Predictions for European football, the NFL, NBA, NHL, rugby union and horse racing only show after you create a free account; lifetime access unlocks everything. 18+ and safer-gambling messaging throughout.">
-<meta name="description" content="Win chances and predicted scores for football, NFL, NBA, NHL, rugby and horse racing, with every call tested in public. Free account, lifetime access from €39.99. 18+.">
+<meta name="claude:search" content="A sports predictions website, Sixty Forty, in black and bright yellow. A sales-style landing page: a yellow announcement bar for a 7-day free trial (then €7.99 a month or €49.99 a year), a sticky header, a big black hero headline, three step cards, a carousel of real recent calls marked right or wrong, a pricing card with monthly and yearly plans, a 'what does a percentage really mean' slider calculator, a picks game for members, an honest track record against bookmakers, FAQs and a rounded yellow footer. Predictions for European football, the NFL, NBA, NHL, rugby union and horse racing are for members on the free trial or a subscription; the track record is public. 18+ and safer-gambling messaging throughout.">
+<meta name="description" content="Win chances and predicted scores for football, NFL, NBA, NHL, rugby and horse racing, with every call tested in public. Try every prediction free for 7 days, then €7.99 a month or €49.99 a year. 18+.">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Sixty Forty"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,28 +13,28 @@
 <header class="top"><div class="wrap">
  <a class="brand" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="lg-bg" width="100" height="100" rx="22"/><g transform="translate(12 12) scale(.76)"><path class="lg-b" d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z"/><path class="lg-a" d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z"/><path class="lg-s" d="M50 12 V50 L72.3 80.7" fill="none" stroke-width="5" stroke-linejoin="round"/></g></svg><span>sixty<i>/</i>forty</span></a>
  <nav aria-label="Main"><a href="#how">How it works</a><a href="#calls">Results</a><a href="#predictions">Predictions</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></nav>
- <div class="hdr-cta"><button class="signin" type="button" data-auth="signin" id="hdrSignin">Sign in</button><a class="signin" href="/account.html" id="hdrAcct" hidden>Your account</a><span class="cta-stack"><button class="btn sm" type="button" data-auth="signup" id="hdrGo">Get started <span class="ar" aria-hidden="true">→</span></button><span class="tagline" id="hdrTag">Free account</span></span></div>
+ <div class="hdr-cta"><button class="signin" type="button" data-auth="signin" id="hdrSignin">Sign in</button><a class="signin" href="/account.html" id="hdrAcct" hidden>Your account</a><span class="cta-stack"><button class="btn sm" type="button" data-auth="signup" data-intent="trial" id="hdrGo">Start trial <span class="ar" aria-hidden="true">→</span></button><span class="tagline" id="hdrTag">7 days free</span></span></div>
 </div></header>
 
 <section class="band hero"><div class="wrap">
  <span class="pill" id="heroPill"><span class="dot" aria-hidden="true"></span><span id="heroPillText">Updated every day</span></span>
  <h1>The numbers behind <em>every</em> match</h1>
  <p class="lede">Win chances and predicted scores for 18 football leagues, the NFL, NBA, NHL, rugby union and horse racing. Every call is tested in public, right or wrong.</p>
- <div class="cta"><button class="btn" type="button" data-auth="signup" id="heroGo">Create your free account <span class="ar" aria-hidden="true">→</span></button><button class="btn ghost sm" type="button" id="getApp" hidden>Get the app</button></div>
+ <div class="cta"><button class="btn" type="button" data-auth="signup" data-intent="trial" id="heroGo">Start your 7-day free trial <span class="ar" aria-hidden="true">→</span></button><span class="small" id="heroSmall" style="color:var(--onmute)"></span><button class="btn ghost sm" type="button" id="getApp" hidden>Get the app</button></div>
  <div class="appsteps panel" id="appSteps" hidden style="color:var(--ink);text-align:left;max-width:30em;margin:18px auto 0"><b>Add Sixty Forty to your home screen</b><ol><li>Tap the Share button at the bottom (or top) of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The icon opens Sixty Forty full screen.</li></ol><button class="btn sm" type="button" id="appClose">Got it</button></div>
  <div class="proof" id="proof"></div>
  <div class="statrow" id="heroStats"></div>
 </div></section>
 
 <section class="band center mk" id="how"><div class="wrap">
- <h2>Sign up. Pick a game. Read the numbers.</h2>
+ <h2>Sign up. Try it free. Read the numbers.</h2>
  <p class="sub">Three steps and about a minute.</p>
  <div class="stack">
-  <div class="stepcard"><span class="badge">Step 1</span><h3>Create your free account</h3><p>An email and a password. No card needed.</p></div>
-  <div class="stepcard"><span class="badge">Step 2</span><h3>Pick any game</h3><p>Football, NFL, NBA, NHL, rugby or racing, refreshed every day.</p></div>
-  <div class="stepcard"><span class="badge">Step 3</span><h3>See the chances and the score</h3><p>A win chance, a predicted score and exactly how we worked it out.</p></div>
+  <div class="stepcard"><span class="badge">Step 1</span><h3>Create your account</h3><p>An email and a password, or continue with Google.</p></div>
+  <div class="stepcard"><span class="badge">Step 2</span><h3>Start your 7-day free trial</h3><p>Choose monthly or yearly. You're not charged until the trial ends, and we email you first.</p></div>
+  <div class="stepcard"><span class="badge">Step 3</span><h3>See every prediction</h3><p>Win chances, predicted scores and exactly how we worked them out, for every game.</p></div>
  </div>
- <div class="after"><button class="btn" type="button" data-auth="signup">Get started <span class="ar" aria-hidden="true">→</span></button><span class="small">Free to join · 18+ only</span></div>
+ <div class="after"><button class="btn" type="button" data-auth="signup" data-intent="trial">Start free trial <span class="ar" aria-hidden="true">→</span></button><span class="small">7 days free · cancel any time · 18+ only</span></div>
 </div></section>
 
 <section class="band center" id="calls" style="padding-top:0"><div class="wrap">
@@ -56,25 +56,21 @@
 </div></section>
 
 <section class="band center" id="pricing"><div class="wrap">
- <h2>One payment. Every prediction.</h2>
- <p class="sub">No subscription and nothing to cancel. The track record stays public, so you can judge us before you pay.</p>
+ <h2>Try every prediction free for 7 days</h2>
+ <p class="sub">Then monthly or yearly. Cancel before the trial ends and you pay nothing. The track record stays public, so you can judge us first.</p>
  <div class="offerwrap">
   <div class="offer" id="offer">
-   <div class="toprow"><span class="badge dark">Pay once · no subscription</span><span class="badge" id="offerTag">Early-bird price</span></div>
-   <div class="title"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="lg-bg" width="100" height="100" rx="22"/><g transform="translate(12 12) scale(.76)"><path class="lg-b" d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z"/><path class="lg-a" d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z"/><path class="lg-s" d="M50 12 V50 L72.3 80.7" fill="none" stroke-width="5" stroke-linejoin="round"/></g></svg><h3>Lifetime access</h3></div>
-   <p class="lede">Every prediction in every sport we cover, for as long as Sixty Forty runs.</p>
-   <div class="amt"><strong id="offerPrice">€39.99</strong><span>once</span></div>
+   <div class="toprow"><span class="badge dark" id="trialBadge">7 days free</span><span class="badge">Cancel any time</span></div>
+   <div class="title"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="lg-bg" width="100" height="100" rx="22"/><g transform="translate(12 12) scale(.76)"><path class="lg-b" d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z"/><path class="lg-a" d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z"/><path class="lg-s" d="M50 12 V50 L72.3 80.7" fill="none" stroke-width="5" stroke-linejoin="round"/></g></svg><h3>Every prediction</h3></div>
+   <p class="lede">Every game in every sport we cover, with all the detail.</p>
+   <div class="plans" id="plans" role="radiogroup" aria-label="Choose a plan"></div>
    <p class="then" id="offerThen"></p>
-   <ul class="incl"><li>Every game in all 18 football leagues, plus every NFL, NBA, NHL and rugby game</li><li>Expected goals, over 2.5 goals and both teams to score</li><li>Predicted margins and total points</li><li id="raceLine">UK and Irish horse racing with a chance for every runner</li><li>Every future season, with no renewals</li></ul>
+   <ul class="incl"><li>Every game in all 18 football leagues, plus every NFL, NBA, NHL and rugby game</li><li>Win chances, predicted scores and how we got each one</li><li>Expected goals, over 2.5 goals, both teams to score, margins and total points</li><li id="raceLine">UK and Irish horse racing with a chance for every runner</li><li>The picks game</li></ul>
    <div class="buy" id="buy"></div>
-   <div class="checks"><span>Instant access</span><span>Pay once</span><span>Secure checkout by Stripe</span></div>
+   <div class="checks"><span>Email reminder before you're charged</span><span>Cancel from your account</span><span>Secure checkout by Stripe</span></div>
   </div>
   <div class="slides" id="slides" aria-live="polite"></div>
   <div class="dots" id="dots" role="group" aria-label="Track record by sport"></div>
-  <div class="compare">
-   <div><h3>Free account</h3><ul><li>The next 5 Premier League games</li><li>The next 2 games in the NFL, NBA, NHL and rugby</li><li>Win chance and predicted score</li><li>The free picks game</li></ul></div>
-   <div><h3>Lifetime</h3><ul><li><b>Every</b> game in every sport</li><li>All the detail: expected goals, goal markets, margins</li><li>Horse racing</li><li>One payment, yours to keep</li></ul></div>
-  </div>
  </div>
 </div></section>
 
@@ -90,21 +86,20 @@
 </div></section>
 
 <section class="band" id="game"><div class="wrap">
- <h2>Free picks game</h2>
- <p class="sub">Pick the winners, earn tokens when you're right, and spend 500 tokens to unlock the full prediction for any game. No money involved: it's free to play, and tokens can't be bought, sold or swapped for cash.</p>
+ <h2>Picks game</h2>
+ <p class="sub">Included with the free trial and every plan. Pick the winners and score points when you're right. No money involved: points can't be bought, sold or swapped for anything.</p>
  <div class="gstat">
-  <div><strong id="gTok">0</strong>tokens</div>
-  <div class="gprog"><div class="gbar"><i id="gBar" style="width:0%"></i></div><span id="gNext">500 tokens unlocks a full prediction</span></div>
+  <div><strong id="gTok">0</strong>points</div>
+  <div class="gprog"><div class="gbar"><i id="gBar" style="width:0%"></i></div><span id="gNext">Your record appears once your first picks are settled</span></div>
   <div><strong id="gLeft">5</strong>picks left today</div>
  </div>
- <p class="small" id="gRule">A right pick earns 10 tokens divided by the chance of that result, using bookmaker odds where we have them and the model's chance where we don't. A 70% favourite earns 14 tokens and a 10% outsider earns 100, so on average it takes about 50 picks to unlock one full prediction. You get 5 picks a day and tokens are saved to your account.</p>
+ <p class="small" id="gRule">A right pick scores 10 points divided by the chance of that result, using bookmaker odds where we have them and the model's chance where we don't. A 70% favourite scores 14 and a 10% outsider 100, so an average of more than 10 points a pick means you read games better than the odds. You get 5 picks a day.</p>
  <div class="chips" id="gChips" role="group" aria-label="Sport for picks"></div>
  <div id="gList"></div>
  <button class="btn ghost sm" type="button" id="gMore" hidden>Show more games</button>
  <div class="msg" id="gMsg" role="status" aria-live="polite"></div>
  <div class="cols" id="gCols" style="margin-top:34px">
   <div><h3>Your picks</h3><div class="res" id="gMine" style="grid-template-columns:minmax(0,1fr)"></div></div>
-  <div><h3>Your unlocked predictions</h3><div id="gUnl"></div></div>
  </div>
 </div></section>
 
@@ -135,14 +130,15 @@
  <h2 class="center">Questions? Answered.</h2>
  <div class="faq">
   <details><summary>Does it actually work?</summary><p id="faqWork">It's about as accurate as the bookmakers, not magic. Every result is in the track record above, including the misses.</p></details>
-  <details><summary>Why do I need an account to see predictions?</summary><p>It keeps the picks game fair and lets you use Sixty Forty on your phone and laptop. A free account only needs an email and a password, and you can delete it any time from your account page.</p></details>
-  <details><summary>What does lifetime access mean?</summary><p>You pay once and keep every prediction in every sport for as long as Sixty Forty runs, including new sports and seasons we add. There is no subscription and nothing renews.</p></details>
-  <details><summary>Why is it €39.99 now and €64.99 later?</summary><p>The first 500 members pay an early-bird price of €39.99. Once those 500 places are taken, the price goes up to €64.99 for everyone after. The price really does go up when the 500th place is sold: we count completed purchases, less any refunds.</p></details>
+  <details><summary>How does the free trial work?</summary><p id="faqTrial">Create an account, choose monthly or yearly and add a card. For 7 days you get everything free. We email you before the trial ends. Cancel before then and you pay nothing; otherwise your plan starts and renews until you cancel. There is one free trial per person.</p></details>
+  <details><summary>How do I cancel?</summary><p>Open your account and choose "Manage or cancel". It takes a couple of clicks. You keep access until the end of the time you've paid for, and you won't be charged again.</p></details>
+  <details><summary>Monthly or yearly?</summary><p id="faqPlans">The predictions are the same. Monthly is €7.99 a month. Yearly is €49.99 once a year, which works out at €4.17 a month. You can switch from your account.</p></details>
+  <details><summary>Is anything free?</summary><p>The track record and every past result are free for everyone, so you can judge us before you sign up. Upcoming predictions and the picks game are for members on the free trial or a plan.</p></details>
   <details><summary>Will it make me money?</summary><p>No one can promise that, and we don't. Sport is random: even a 70% favourite loses about three times in ten, and the bookmakers' margin means most people who bet lose over time. Sixty Forty is for people who enjoy the numbers.</p></details>
-  <details><summary>Can I get a refund?</summary><p>Access starts straight away, so when you buy you agree to start now, which ends the usual 14-day cooling-off period for digital content. If something goes wrong with your access, contact us and we'll sort it out.</p></details>
+  <details><summary>Can I get a refund?</summary><p>Cancel during the free trial and you're never charged. If you cancel within 14 days of subscribing and a payment has already been taken, contact us and we'll refund the part you haven't used. After that, cancelling stops future payments and you keep access until the end of the time you've paid for.</p></details>
   <details><summary>Can I use it on my phone?</summary><p>Yes. Sign in on any device. On a phone you can also add Sixty Forty to your home screen so it opens like an app.</p></details>
   <details><summary>Are you a bookmaker or tipster?</summary><p>No. Sixty Forty is an independent statistics site. We take no bets, have no bookmaker partners and are not paid for referrals.</p></details>
-  <div class="ctastrip"><div><b>Ready to see the numbers?</b><span>Free to join. It takes about a minute.</span></div><button class="btn sm" type="button" data-auth="signup" id="stripGo">Get started <span class="ar" aria-hidden="true">→</span></button></div>
+  <div class="ctastrip"><div><b>Ready to see the numbers?</b><span>7 days free. Cancel any time.</span></div><button class="btn sm" type="button" data-auth="signup" data-intent="trial" id="stripGo">Start free trial <span class="ar" aria-hidden="true">→</span></button></div>
  </div>
 </div></section>
 
@@ -156,7 +152,7 @@
 <footer class="band big"><div class="wrap">
  <div><a class="brand" href="/" style="margin:0 0 10px"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="lg-bg" width="100" height="100" rx="22"/><g transform="translate(12 12) scale(.76)"><path class="lg-b" d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z"/><path class="lg-a" d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z"/><path class="lg-s" d="M50 12 V50 L72.3 80.7" fill="none" stroke-width="5" stroke-linejoin="round"/></g></svg><span>sixty<i>/</i>forty</span></a><p>An independent sports statistics site. Not a bookmaker, takes no bets and has no betting partners. Predictions are for information and entertainment and are not guaranteed.</p></div>
  <div><h3>Sports</h3><a href="#football" data-sport="football">Football</a><a href="#nfl" data-sport="nfl">NFL</a><a href="#nba" data-sport="nba">NBA</a><a href="#nhl" data-sport="nhl">NHL</a><a href="#rugby" data-sport="rugby">Rugby</a><a href="#racing" data-sport="racing">Horse racing</a></div>
- <div><h3>Sixty Forty</h3><a href="#record">Track record</a><a href="#game">Free picks game</a><a href="#pricing">Pricing</a><a href="/account.html">Your account</a></div>
+ <div><h3>Sixty Forty</h3><a href="#record">Track record</a><a href="#game">Picks game</a><a href="#pricing">Pricing</a><a href="/account.html">Your account</a></div>
  <div><h3>Policies</h3><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="#safe">Safer gambling</a><a href="https://gamblingcare.ie/get-help/">Get help</a></div>
  <div class="legal"><span>© 2026 Sixty Forty · 18+ only</span><span>Gambling can be addictive. Freephone 1800 459 459.</span></div>
 </div></footer>
@@ -165,15 +161,15 @@
 
 <dialog class="auth" id="auth" aria-labelledby="aTitle"><div class="in">
  <button class="close" type="button" id="aClose" aria-label="Close">×</button>
- <span class="badge" id="aBadge">Free account</span>
+ <span class="badge" id="aBadge">7 days free</span>
  <h2 id="aTitle">Let's get you started</h2>
- <p class="sub" id="aSub">See this fortnight's predictions in under a minute.</p>
+ <p class="sub" id="aSub">Create your account, then start your 7-day free trial.</p>
  <div id="gWrap" hidden><div id="gBtn"></div><div class="or">or</div></div>
  <form id="aForm" novalidate>
   <input type="email" id="aEmail" autocomplete="email" placeholder="Your email" aria-label="Email" required>
   <div class="pw" id="aPwWrap"><input type="password" id="aPw" autocomplete="new-password" placeholder="Password (8 or more characters)" aria-label="Password" required><button type="button" id="aShow" aria-label="Show password">Show</button></div>
   <label class="ck" for="aAdult" id="aAdultRow"><input type="checkbox" id="aAdult"><span>I am 18 or over and agree to the <a href="/terms.html" target="_blank">terms</a> and <a href="/privacy.html" target="_blank">privacy notice</a>.</span></label>
-  <button class="btn wide" type="submit" id="aGo">Create free account</button>
+  <button class="btn wide" type="submit" id="aGo">Create account</button>
   <div class="msg" id="aMsg" role="status" aria-live="polite"></div>
  </form>
  <p class="swap" id="aSwap"></p>
@@ -195,7 +191,11 @@ const ORDER=[['football','Football'],['nfl','NFL'],['nba','NBA'],['nhl','NHL'],[
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" width="14" height="14"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const POOL={rugby:'URC, Premiership, Top 14 and Champions Cup'};
 let D=null,sport='football',comp='all';
-const signed=()=>!!(D&&D.member),full=()=>D&&D.tier=='premium';
+const signed=()=>!!(D&&D.member),full=()=>D&&D.tier=='premium',member=()=>!!(D&&D.member&&D.member.access);
+const P=()=>D.plans,TD=()=>D.trialDays||7;
+const per=k=>`${eur(P()[k].cents)} a ${P()[k].interval}`;
+const monthEq=()=>eur(Math.round(P().yearly.cents/12));
+const save=()=>Math.floor((1-P().yearly.cents/(P().monthly.cents*12))*100);
 const bar=(p,two)=>{const parts=two?[['h',p[0]],['a',p[2]]]:[['h',p[0]],['d',p[1]],['a',p[2]]];return `<div class="bar" role="img" aria-label="${two?'':'Draw '+pc(p[1])+', '}Home ${pc(p[0])}, away ${pc(p[2])}">${parts.map(([c,v])=>`<span class="${c}" style="flex-basis:${v*100}%">${v>.12?pc(v):''}</span>`).join('')}</div>`};
 const fav=m=>{const i=m.p.indexOf(Math.max(...m.p));return i==0?m.h+' win':i==1?'Draw':m.a+' win'};
 const outcome=m=>m.s[0]>m.s[1]?0:m.s[0]==m.s[1]?1:2;
@@ -206,19 +206,23 @@ const countAll=()=>Object.values(D.sections).reduce((a,s)=>a+(s.leagues?s.league
 
 /* --- announcement bar, header, hero --- */
 function renderTop(){
- const o=D.offer,life=D.member&&D.member.lifetime;
- const shut=sessionStorage.getItem('sf-notice')=='x';
- $('notice').hidden=shut||life||!D.payments;
- $('noticeText').innerHTML=o.early?`Early-bird lifetime access: <b>${eur(o.earlyPrice)} once</b> for the first ${num(o.places)} members, then ${eur(o.later)}. <a href="#pricing">See the deal</a>`:`Lifetime access: <b>${eur(o.price)} once</b>. No subscription. <a href="#pricing">See the deal</a>`;
+ const shut=sessionStorage.getItem('sf-notice')=='x',tr=D.trial;
+ $('notice').hidden=shut||member()||!D.payments;
+ $('noticeText').innerHTML=tr?`<b>Try it free for ${TD()} days</b>, then ${per('monthly')} or ${per('yearly')}. Cancel any time. <a href="#pricing">See plans</a>`:`Every prediction from <b>${per('monthly')}</b> or <b>${per('yearly')}</b>. Cancel any time. <a href="#pricing">See plans</a>`;
  document.body.classList.toggle('signed',signed());
  $('hdrSignin').hidden=signed();$('hdrAcct').hidden=!signed();
- const go=$('hdrGo'),tag=$('hdrTag');
- if(!signed()){go.innerHTML='Get started <span class="ar" aria-hidden="true">→</span>';go.dataset.auth='signup';go.onclick=null;tag.textContent='Free account';tag.hidden=false}
- else if(!full()){go.innerHTML='Get lifetime <span class="ar" aria-hidden="true">→</span>';delete go.dataset.auth;go.onclick=()=>$('pricing').scrollIntoView();tag.textContent=o.early?'Early-bird price':'Pay once';tag.hidden=!D.payments}
+ const go=$('hdrGo'),tag=$('hdrTag'),cta=tr?'Start trial':'See plans';
+ if(!signed()){go.innerHTML='Start trial <span class="ar" aria-hidden="true">→</span>';go.dataset.auth='signup';go.dataset.intent='trial';go.onclick=null;tag.textContent=TD()+' days free';tag.hidden=false}
+ else if(!full()){go.innerHTML=cta+' <span class="ar" aria-hidden="true">→</span>';delete go.dataset.auth;go.onclick=()=>$('pricing').scrollIntoView();tag.textContent=TD()+' days free';tag.hidden=!tr}
  else{go.innerHTML='Predictions <span class="ar" aria-hidden="true">→</span>';delete go.dataset.auth;go.onclick=()=>$('predictions').scrollIntoView();tag.hidden=true}
- for(const id of ['heroGo','stripGo']){const b=$(id);if(signed()){delete b.dataset.auth;b.innerHTML=(id=='heroGo'?"See this fortnight's predictions":'See the predictions')+' <span class="ar" aria-hidden="true">→</span>';b.onclick=()=>$('predictions').scrollIntoView()}else{b.dataset.auth='signup';b.onclick=null;b.innerHTML=(id=='heroGo'?'Create your free account':'Get started')+' <span class="ar" aria-hidden="true">→</span>'}}
+ for(const id of ['heroGo','stripGo']){const b=$(id);const label=id=='heroGo'?(tr?`Start your ${TD()}-day free trial`:'Choose a plan'):(tr?'Start free trial':'Choose a plan');
+  if(!signed()){b.dataset.auth='signup';b.dataset.intent='trial';b.onclick=null;b.innerHTML=label+' <span class="ar" aria-hidden="true">→</span>'}
+  else if(!full()){delete b.dataset.auth;b.onclick=()=>$('pricing').scrollIntoView();b.innerHTML=label+' <span class="ar" aria-hidden="true">→</span>'}
+  else{delete b.dataset.auth;b.innerHTML=(id=='heroGo'?"See this fortnight's predictions":'See the predictions')+' <span class="ar" aria-hidden="true">→</span>';b.onclick=()=>$('predictions').scrollIntoView()}}
+ $('heroSmall').textContent=full()?'':(tr?`Then ${per('monthly')} or ${per('yearly')}. Cancel any time.`:`${per('monthly')} or ${per('yearly')}. Cancel any time.`);$('heroSmall').hidden=full();
  document.querySelectorAll('.mk').forEach(e=>e.hidden=signed());
- $('pricing').hidden=!!life;
+ $('pricing').hidden=member();
+ $('faqPlans').textContent=`The predictions are the same. Monthly is ${per('monthly')}. Yearly is ${eur(P().yearly.cents)} once a year, which works out at ${monthEq()} a month, ${save()}% less than paying monthly. You can switch from your account.`;
 }
 function renderHero(){
  const secs=Object.values(D.sections);
@@ -254,18 +258,17 @@ $('callPrev').onclick=()=>$('callTrack').scrollBy({left:-260,behavior:'smooth'})
 /* --- predictions --- */
 function renderSports(){$('sports').innerHTML=ORDER.map(([k,n])=>`<button id="sp-${k}" data-k="${k}" aria-pressed="${k==sport}">${n}</button>`).join('')}
 function ghost(n){return `<div class="ghostcards" aria-hidden="true"><div class="grid">${Array.from({length:n},(_,i)=>`<article class="m"><div class="row"><span>Premier League</span><span>15:00</span></div><div class="tm"><span>Home team</span><em>v</em><span>Away team</span><span></span></div>${bar([[.52,.26,.22],[.31,.28,.41],[.44,.3,.26]][i%3])}<div class="ps"><span>Predicted score</span><b>2 – 1</b></div></article>`).join('')}</div></div>`}
-function lockPanel(n,what){
- if(!n){$('locked').innerHTML='';return}
- if(D.tier=='none'){$('locked').innerHTML='';return}
- const o=D.offer;
- $('locked').innerHTML=`<div class="lockstrip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h3>Unlock ${n} more ${what}</h3><p>${D.payments?`Lifetime access: ${eur(o.price)} once${o.early?`, early-bird price for the first ${num(o.places)} members`:''}. No subscription.`:'Lifetime access opens soon.'}</p></div><a class="btn" href="#pricing">Get lifetime</a></div>${ghost(3)}`;
-}
+function lockPanel(){$('locked').innerHTML=''}
 function gatePanel(n){
- $('list').innerHTML=`<div class="gated">${ghost(6)}<div class="gatecard"><span class="badge">Free account</span><h3>Create your account to see the predictions</h3><p>${n?`${num(n)} predictions are ready for the next fortnight. `:''}It takes a minute and no card is needed.</p><button class="btn" type="button" data-auth="signup">Create free account <span class="ar" aria-hidden="true">→</span></button><div class="alt">Already have one? <button type="button" data-auth="signin">Sign in</button></div></div></div>`;$('locked').innerHTML='';
+ const out=!signed(),tr=D.trial;
+ const ready=n?`${num(n)} predictions are ready for the next fortnight. `:'';
+ const body=out?`<span class="badge">${TD()} days free</span><h3>Start your free trial to see the predictions</h3><p>${ready}Create an account, then try everything free for ${TD()} days. Cancel any time before it ends and you pay nothing.</p><button class="btn" type="button" data-auth="signup" data-intent="trial">Start free trial <span class="ar" aria-hidden="true">→</span></button><div class="alt">Already have an account? <button type="button" data-auth="signin">Sign in</button></div>`
+  :`<span class="badge">${tr?TD()+' days free':'Members only'}</span><h3>${tr?`Start your ${TD()}-day free trial`:'Choose a plan to see the predictions'}</h3><p>${ready}${tr?`Free for ${TD()} days, then ${per('monthly')} or ${per('yearly')}. Cancel any time.`:`${per('monthly')} or ${per('yearly')}. Cancel any time.`}</p><a class="btn" href="#pricing">${tr?'Start free trial':'Choose a plan'} <span class="ar" aria-hidden="true">→</span></a>`;
+ $('list').innerHTML=`<div class="gated">${ghost(6)}<div class="gatecard">${body}</div></div>`;$('locked').innerHTML='';
 }
 function renderList(){
  const s=sec();const two=sport!='football';
- $('key').innerHTML=sport=='racing'||D.tier=='none'?'':`<span><i style="background:var(--home)"></i>Home win</span>${two?'':'<span><i style="background:var(--draw)"></i>Draw</span>'}<span><i style="background:var(--away)"></i>Away win</span>`;
+ $('key').innerHTML=sport=='racing'||!full()?'':`<span><i style="background:var(--home)"></i>Home win</span>${two?'':'<span><i style="background:var(--draw)"></i>Draw</span>'}<span><i style="background:var(--away)"></i>Away win</span>`;
  if(!s){$('secTitle').textContent='Coming soon';$('chips').innerHTML='';$('secNote').textContent='';$('list').innerHTML='<div class="empty">This sport will appear after the next daily refresh.</div>';$('locked').innerHTML='';return}
  if(sport=='racing')return renderRacing(s);
  const L=comps();if(comp!='all'&&!L.some(l=>l.code==comp))comp='all';
@@ -275,10 +278,10 @@ function renderList(){
  const nLocked=sel.reduce((a,l)=>a+(l.locked||0),0);
  $('secTitle').textContent=(sport=='football'?'Football':sname())+' predictions';
  $('secNote').textContent=`${ms.length+nLocked} games in the next fortnight. Updated ${dShort(s.updated)}. Times are Irish time.`;
- if(D.tier=='none')return gatePanel(ms.length+nLocked);
+ if(!full())return gatePanel(ms.length+nLocked);
  const days=[...new Set(ms.map(m=>m.ld))];
  $('list').innerHTML=days.map(d=>`<div class="day">${esc(dLong(d))}</div><div class="grid">${ms.filter(m=>m.ld==d).map(m=>card(m,two)).join('')}</div>`).join('')||(nLocked?'':'<div class="empty">No games in the next two weeks for this choice. Some competitions are on a break.</div>');
- lockPanel(nLocked,(sport=='football'?'football':sname())+' predictions');
+ lockPanel();
 }
 function why(m,two){
  const W=m.why,L=m.lw,T=m.lt,out=[];
@@ -297,9 +300,7 @@ function card(m,two){
  const k=kick(m.date,m.time);
  const mk=m.mk?`<div class="pk">Bookmakers: ${two?`${pc(m.mk[0])} / ${pc(m.mk[2])}`:`${pc(m.mk[0])} / ${pc(m.mk[1])} / ${pc(m.mk[2])}`}</div>`:'';
  const ps=m.score?`<div class="ps"><span>Predicted score</span><b>${esc(m.h)} ${m.score[0]} – ${m.score[1]} ${esc(m.a)}</b></div>`:'';
- let dl;
- if(m.lite)dl=`<div class="more">${LOCK}<span>${two?'Margin and total points':'Expected goals, over 2.5 and both teams to score'} with <a href="#pricing">lifetime access</a></span></div>`;
- else dl='<dl>'+(two?`<div><dt>Margin</dt><dd>${m.margin>0?'+':''}${m.margin}</dd></div><div><dt>Total points</dt><dd>${m.total}</dd></div><div><dt>Start</dt><dd>${esc(k||'TBC')}</dd></div>`
+ const dl='<dl>'+(two?`<div><dt>Margin</dt><dd>${m.margin>0?'+':''}${m.margin}</dd></div><div><dt>Total points</dt><dd>${m.total}</dd></div><div><dt>Start</dt><dd>${esc(k||'TBC')}</dd></div>`
   :`<div><dt>Exp. goals</dt><dd>${m.xg[0].toFixed(1)} – ${m.xg[1].toFixed(1)}</dd></div><div><dt>Over 2.5</dt><dd>${pc(m.o25)}</dd></div><div><dt>Both score</dt><dd>${pc(m.btts)}</dd></div><div><dt>Kick-off</dt><dd>${esc(k||'TBC')}</dd></div>`)+'</dl>';
  return `<article class="m"><div class="row"><span>${esc(m.lg)}</span><span>${esc(m.round||k)}</span></div><div class="tm"><span>${esc(m.h)}</span><em>v</em><span>${esc(m.a)}</span><button class="info" type="button" aria-expanded="false" aria-label="How we got this prediction">i</button></div>${why(m,two)}${bar(m.p,two)}${ps}${dl}<div class="pk">Most likely: <b>${esc(fav(m))}</b> (${pc(Math.max(...m.p))})${m.new?' · new team, less certain':''}</div>${mk}</article>`;
 }
@@ -308,10 +309,10 @@ function renderRacing(s){
  if(!s.connected){$('secNote').textContent='';$('list').innerHTML='<div class="empty">Racecards switch on once the racing data account is connected. Until then there are no racing predictions, rather than made-up ones.</div>';$('locked').innerHTML='';return}
  const up=s.upcoming||[];
  $('secNote').textContent=`${up.length+(s.locked||0)} races today and tomorrow. Updated ${dShort(s.updated)}.`;
- if(D.tier=='none')return gatePanel(up.length+(s.locked||0));
+ if(!full())return gatePanel(up.length+(s.locked||0));
  const days=[...new Set(up.map(r=>r.date))];
  $('list').innerHTML=days.map(d=>`<div class="day">${esc(dLong(d))}</div><div class="grid">${up.filter(r=>r.date==d).map(r=>`<article class="race"><div style="display:flex;justify-content:space-between;color:var(--mute);font-size:13px"><span>${esc(r.course)}</span><span>${esc(r.off)}</span></div><h3 style="margin:6px 0 2px;font-size:20px">${esc(r.name)}</h3><small>${esc([r.dist?r.dist+'f':'',r.type,r.cls,r.going].filter(Boolean).join(' · '))}</small><ol>${r.runners.slice(0,6).map(u=>`<li><span>${esc(u.h)}<br><small>${esc([u.j,u.form&&('form '+u.form)].filter(Boolean).join(' · '))}</small></span><b>${pc(u.p)}</b><span class="rb"><i style="width:${(u.p||0)*100}%"></i></span></li>`).join('')}</ol>${r.runners.length>6?`<small>+ ${r.runners.length-6} more runners</small>`:''}</article>`).join('')}</div>`).join('')||(s.locked?'':'<div class="empty">No UK or Irish racecards for today or tomorrow yet.</div>');
- lockPanel(s.locked||0,'racecards');
+ lockPanel();
 }
 /* --- track record --- */
 function renderRecord(){
@@ -338,18 +339,19 @@ function renderRecord(){
  $('res').innerHTML=rec.map(r=>{const i=r.p.indexOf(Math.max(...r.p)),k=i==outcome(r);return `<div><span>${esc(r.h)} ${r.s[0]}-${r.s[1]} ${esc(r.a)}<br><small>${esc(r.lg)} · said ${esc(fav(r))} ${pc(r.p[i])}</small></span><span class="${k?'ok':'no'}">${k?'Right':'Wrong'}</span></div>`}).join('');
 }
 /* --- pricing --- */
-let slideI=0,slideT=null;
+let slideI=0,slideT=null,PLAN='monthly';
 function renderOffer(){
- const o=D.offer,racing=D.sections.racing;
- $('offerTag').textContent=o.early?'Early-bird price':'Lifetime price';
- $('offerPrice').textContent=eur(o.price);
- $('offerThen').innerHTML=o.early?`The price goes up to <b>${eur(o.later)}</b> once the first ${num(o.places)} places are taken.`:'';
+ const racing=D.sections.racing,tr=D.trial;
+ $('trialBadge').textContent=tr?TD()+' days free':'Cancel any time';$('trialBadge').hidden=false;
  $('raceLine').textContent=racing&&racing.connected?'UK and Irish horse racing with a chance for every runner':'UK and Irish horse racing with a chance for every runner, as soon as racecards go live';
- const B=$('buy');
+ $('plans').innerHTML=['monthly','yearly'].map(k=>`<label class="plan${k==PLAN?' on':''}"><input type="radio" name="plan" value="${k}" ${k==PLAN?'checked':''}><span class="pn">${P()[k].name}${k=='yearly'?` <em>Save ${save()}%</em>`:''}</span><span class="pp">${eur(P()[k].cents)}<small>/${P()[k].interval}</small></span><span class="pe">${k=='yearly'?`Works out at ${monthEq()} a month`:'Flexible, cancel any time'}</span></label>`).join('');
+ const k=PLAN;
+ $('offerThen').innerHTML=tr?`<b>Free for ${TD()} days</b>, then <b>${per(k)}</b> until you cancel. We'll email you before your first payment, and you can cancel any time before then without paying anything.`:`<b>${per(k)}</b> until you cancel. Your free trial has been used on this account.`;
+ const B=$('buy');const label=tr?`Start my ${TD()}-day free trial`:`Subscribe · ${per(k)}`;
  if(!D.payments){B.innerHTML='<button class="btn wide" type="button" disabled>Opens soon</button><p class="small" style="margin:0">Payments are not switched on yet, so every account sees every prediction for now.</p>';}
- else if(!signed()){B.innerHTML=`<button class="btn wide" type="button" data-auth="signup" data-intent="buy">Get lifetime access · ${eur(o.price)} <span class="ar" aria-hidden="true">→</span></button><p class="small" style="margin:0;text-align:center">You'll create a free account first, then pay securely.</p>`}
- else if(D.member.lifetime){B.innerHTML='<p><b>You have lifetime access.</b> Thanks for being a member.</p>'}
- else{B.innerHTML=`<label class="ck" for="bAdult"><input type="checkbox" id="bAdult"><span>I am 18 or over.</span></label><label class="ck" for="bWaive"><input type="checkbox" id="bWaive"><span>I want access to start straight away, and I understand this ends my 14-day right to cancel for a refund.</span></label><button class="btn wide" type="button" id="bGo">Get lifetime access · ${eur(o.price)} <span class="ar" aria-hidden="true">→</span></button><div class="msg" id="bMsg" role="status" aria-live="polite"></div>`;$('bGo').onclick=buy}
+ else if(!signed()){B.innerHTML=`<button class="btn wide" type="button" data-auth="signup" data-intent="trial">${label} <span class="ar" aria-hidden="true">→</span></button><p class="small" style="margin:0;text-align:center">You'll create an account first, then add a card on Stripe's secure page. Nothing is taken today.</p>`}
+ else{const keep=id=>{const e=$(id);return e?e.checked:false};const a=keep('bAdult'),w=keep('bStart');
+  B.innerHTML=`<label class="ck" for="bAdult"><input type="checkbox" id="bAdult" ${a?'checked':''}><span>I am 18 or over.</span></label><label class="ck" for="bStart"><input type="checkbox" id="bStart" ${w?'checked':''}><span>I want access to start straight away. If I cancel within 14 days of subscribing, after the free trial, I'll pay only for the days I've used.</span></label><button class="btn wide" type="button" id="bGo">${label} <span class="ar" aria-hidden="true">→</span></button><div class="msg" id="bMsg" role="status" aria-live="polite"></div>`;$('bGo').onclick=buy}
  const S=Object.entries(D.sections).filter(([k,s])=>s.track&&s.track.n&&k!='racing').map(([k,s])=>({k,name:(ORDER.find(o=>o[0]==k)||[0,k])[1],T:s.track}));
  $('slides').innerHTML=S.map((x,i)=>`<div class="slide" data-i="${i}" ${i?'hidden':''}><div class="q"><b>${esc(x.name)}:</b> our favourite won ${pc(x.T.hit)} of ${num(x.T.n)} games tested this season.</div><div class="num">${pc(x.T.hit)}</div><div class="who">${x.T.mhit!=null?`Bookmakers' favourite: ${pc(x.T.mhit)}`:'No bookmaker odds to compare'} · real results, updated daily</div></div>`).join('');
  $('dots').innerHTML=S.map((x,i)=>`<button type="button" aria-label="${esc(x.name)}" aria-current="${i==0}" data-i="${i}"></button>`).join('');
@@ -357,13 +359,14 @@ function renderOffer(){
  $('dots').onclick=e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);clearInterval(slideT)}};
  clearInterval(slideT);if(S.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)slideT=setInterval(()=>show((slideI+1)%S.length),5000);
 }
+$('plans').addEventListener('change',e=>{if(e.target.name=='plan'){PLAN=e.target.value;renderOffer()}});
 async function buy(){
  const m=$('bMsg');m.className='msg';
- if(!$('bAdult').checked){m.className='msg err';m.textContent='Lifetime access is for adults aged 18 or over only.';return}
- if(!$('bWaive').checked){m.className='msg err';m.textContent='Please tick the box about starting straight away.';return}
- if(window.__PREVIEW){m.textContent="This is a preview. On the live site this opens Stripe's secure payment page.";return}
- $('bGo').disabled=true;m.textContent='Opening secure payment…';
- try{const r=await fetch('/api/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adult:true,waive:true}),credentials:'same-origin'});const j=await r.json();
+ if(!$('bAdult').checked){m.className='msg err';m.textContent='Sixty Forty is for adults aged 18 or over only.';return}
+ if(!$('bStart').checked){m.className='msg err';m.textContent='Please tick the box about access starting straight away.';return}
+ if(window.__PREVIEW){m.textContent="This is a preview. On the live site this opens Stripe's secure page to add a card. Nothing is taken until the trial ends.";return}
+ $('bGo').disabled=true;m.textContent='Opening secure checkout…';
+ try{const r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:PLAN,adult:true,startNow:true}),credentials:'same-origin'});const j=await r.json();
   if(j.url){location.href=j.url;return}m.className='msg err';m.textContent=j.error||'Something went wrong. Please try again.'}
  catch(_){m.className='msg err';m.textContent='Could not reach the payment page. Please try again.'}
  $('bGo').disabled=false;
@@ -383,24 +386,24 @@ async function buy(){
 let AUTH='signup',INTENT=null;
 function openAuth(mode,intent){AUTH=mode;INTENT=intent||null;setAuth();const d=$('auth');if(!d.open)d.showModal();setTimeout(()=>$('aEmail').focus(),30)}
 function setAuth(){const m=AUTH;$('aMsg').textContent='';$('aMsg').className='msg';
- $('aBadge').textContent=m=='signup'?'Free account':m=='signin'?'Welcome back':'Password help';
+ $('aBadge').textContent=m=='signup'?TD()+' days free':m=='signin'?'Welcome back':'Password help';
  $('aTitle').textContent=m=='signup'?"Let's get you started":m=='signin'?'Sign in':'Reset your password';
- $('aSub').textContent=m=='signup'?(INTENT=='buy'?'Create your free account, then you can pay for lifetime access.':"See this fortnight's predictions in under a minute."):m=='signin'?'Good to see you again.':"Enter your email and we'll send you a link to choose a new password.";
+ $('aSub').textContent=m=='signup'?`Create your account, then start your ${TD()}-day free trial.`:m=='signin'?'Good to see you again.':"Enter your email and we'll send you a link to choose a new password.";
  $('aPwWrap').hidden=m=='reset';$('aAdultRow').hidden=m!='signup';$('aPw').autocomplete=m=='signup'?'new-password':'current-password';
  $('aPw').placeholder=m=='signup'?'Password (8 or more characters)':'Password';
- $('aGo').textContent=m=='signup'?'Create free account':m=='signin'?'Sign in':'Email me a reset link';
- $('aSwap').innerHTML=m=='signup'?'Already have an account? <button type="button" data-mode="signin">Sign in</button>':m=='signin'?'New here? <button type="button" data-mode="signup">Create a free account</button> · <button type="button" data-mode="reset">Forgot password?</button>':'<button type="button" data-mode="signin">Back to sign in</button>';
+ $('aGo').textContent=m=='signup'?'Create account':m=='signin'?'Sign in':'Email me a reset link';
+ $('aSwap').innerHTML=m=='signup'?'Already have an account? <button type="button" data-mode="signin">Sign in</button>':m=='signin'?'New here? <button type="button" data-mode="signup">Create an account</button> · <button type="button" data-mode="reset">Forgot password?</button>':'<button type="button" data-mode="signin">Back to sign in</button>';
  $('gWrap').hidden=!(D&&D.google)||m=='reset';if(D&&D.google&&m!='reset')loadGoogle()}
 $('aSwap').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){AUTH=b.dataset.mode;setAuth()}};
 $('aClose').onclick=()=>$('auth').close();
 $('aShow').onclick=()=>{const t=$('aPw').type=='password';$('aPw').type=t?'text':'password';$('aShow').textContent=t?'Hide':'Show'};
 $('auth').addEventListener('click',e=>{if(e.target==$('auth'))$('auth').close()});
-async function done(){$('auth').close();D=await load();start(D,true);if(INTENT=='buy')$('pricing').scrollIntoView();else $('predictions').scrollIntoView()}
+async function done(){$('auth').close();D=await load();start(D,true);if(!full())$('pricing').scrollIntoView();else $('predictions').scrollIntoView()}
 $('aForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('aMsg');m.className='msg';const email=$('aEmail').value.trim(),pw=$('aPw').value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.className='msg err';m.textContent='Please enter a valid email address.';$('aEmail').focus();return}
  if(AUTH!='reset'&&pw.length<(AUTH=='signup'?8:1)){m.className='msg err';m.textContent=AUTH=='signup'?'Use at least 8 characters for your password.':'Please enter your password.';$('aPw').focus();return}
  if(AUTH=='signup'&&!$('aAdult').checked){m.className='msg err';m.textContent='Please confirm you are 18 or over.';return}
- if(window.__PREVIEW){if(AUTH=='reset'){m.className='msg ok';m.textContent='Preview: on the live site a reset link is emailed.';return}window.__pvSet('free');$('auth').close();$('predictions').scrollIntoView();return}
+ if(window.__PREVIEW){if(AUTH=='reset'){m.className='msg ok';m.textContent='Preview: on the live site a reset link is emailed.';return}window.__pvSet('free');$('auth').close();$('pricing').scrollIntoView();return}
  $('aGo').disabled=true;m.textContent=AUTH=='reset'?'Sending…':'One moment…';
  try{const url=AUTH=='signup'?'/api/signup':AUTH=='signin'?'/api/signin':'/api/reset';
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(AUTH=='reset'?{email}:{email,password:pw,adult:true})});const j=await r.json();
@@ -429,48 +432,46 @@ async function load(){
 }
 function start(d,again){D=d;const h=location.hash.slice(1);if(!again&&ORDER.some(o=>o[0]==h))sport=h;renderTop();renderHero();renderCalls();renderOffer();render();window.__toast();if(window.__gameLoad)window.__gameLoad()}
 
-{// Free picks game
+{// Picks game (members)
  const G={data:null,sport:'all',show:20};
  const SPN={all:'All',football:'Football',nfl:'NFL',nba:'NBA',nhl:'NHL',rugby:'Rugby'};
  const mock=()=>{const P=window.__P;const rw=p=>Math.max(11,Math.min(200,Math.round(10/Math.max(p,.01))));const out=[];
   for(const sp of ['football','nfl','nba','nhl','rugby']){const s=P.sections[sp];if(!s)continue;for(const l of s.leagues)for(const f of l.fixtures){const two=sp!='football';const P2=f.mk||f.p;out.push({fid:[sp,l.code,f.date,f.h,f.a].join('|'),sport:sp,lg:l.name,code:l.code,date:f.date,time:f.time,h:f.h,a:f.a,two,src:f.mk?'odds':'model',rewards:P2.map((p,i)=>two&&i==1?null:rw(p))})}}
   out.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));return out};
- const M={me:{tokens:0,left:5,picks:[],unlocks:[]},unlocked:[]};
+ const M={me:{tokens:0,left:5,picks:[],won:0,settled:0}};
  async function api(method,url,body){
-  if(window.__PREVIEW){G.all=G.all||mock();const on=signed();
-   if(!on)return{unlockCost:500,daily:5,signedIn:false,me:{tokens:0,left:5,picks:[],unlocks:[]},games:[],unlocked:[],...(method=='POST'?{error:'Create a free account to play.'}:{})};
-   if(url=='/api/picks'&&method=='POST'){const g=G.all.find(x=>x.fid==body.fid);if(M.me.left<=0)return{...wrap(),error:"That's your 5 picks for today. More tomorrow."};M.me.picks.unshift({...g,choice:body.choice,reward:g.rewards[body.choice],status:'open'});M.me.left--;return wrap()}
-   if(url=='/api/unlock')return{error:'You need 500 tokens. You have '+M.me.tokens+'.'};
+  if(window.__PREVIEW){G.all=G.all||mock();const on=full();
+   if(!on)return{daily:5,signedIn:signed(),member:false,me:{tokens:0,left:5,picks:[],won:0,settled:0},games:[],...(method=='POST'?{error:'Start your free trial to play.'}:{})};
+   if(method=='POST'){const g=G.all.find(x=>x.fid==body.fid);if(M.me.left<=0)return{...wrap(),error:"That's your 5 picks for today. More tomorrow."};M.me.picks.unshift({...g,choice:body.choice,reward:g.rewards[body.choice],status:'open'});M.me.left--;return wrap()}
    return wrap()}
   const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});return r.json()}
- const wrap=()=>({unlockCost:500,daily:5,signedIn:true,me:M.me,games:G.all,unlocked:M.unlocked});
+ const wrap=()=>({daily:5,signedIn:true,member:true,me:M.me,games:G.all});
  const label=(g,i)=>i==0?g.h:i==1?'Draw':g.a;
- function render(){const d=G.data;if(!d)return;const me=d.me,cost=d.unlockCost;
+ function render(){const d=G.data;if(!d)return;const me=d.me;
   $('gTok').textContent=me.tokens.toLocaleString('en-IE');$('gLeft').textContent=me.left;
-  $('gBar').style.width=Math.min(100,me.tokens/cost*100)+'%';
-  $('gNext').textContent=me.tokens>=cost?'You can unlock a full prediction now: tap "Unlock" on any game':`${cost-me.tokens} more tokens to unlock a full prediction`;
-  $('gCols').hidden=!d.signedIn;
-  if(!d.signedIn){$('gChips').innerHTML='';$('gMore').hidden=true;$('gList').innerHTML='<div class="lockstrip" style="background:var(--soft);color:var(--ink);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="color:var(--ink)"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><div><h3>Play with a free account</h3><p style="color:var(--mute)">Your tokens and picks are saved to your account, so they follow you to any device.</p></div><button class="btn" type="button" data-auth="signup">Create free account</button></div>';return}
+  $('gBar').style.width=(me.settled?me.won/me.settled*100:0)+'%';
+  $('gNext').textContent=me.settled?`Your record: ${me.won} of ${me.settled} right · ${(me.tokens/me.settled).toFixed(1)} points a pick (10 is average)`:'Your record appears once your first picks are settled';
+  $('gCols').hidden=!d.member;
+  if(!d.member){$('gChips').innerHTML='';$('gMore').hidden=true;
+   const tr=D&&D.trial;
+   $('gList').innerHTML=`<div class="lockstrip" style="background:var(--soft);color:var(--ink);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="color:var(--ink)"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><div><h3>${tr?'Play free for '+TD()+' days':'Members only'}</h3><p style="color:var(--mute)">The picks game comes with the free trial and every plan. Your points and picks are saved to your account.</p></div>${d.signedIn?`<a class="btn" href="#pricing">${tr?'Start free trial':'Choose a plan'}</a>`:'<button class="btn" type="button" data-auth="signup" data-intent="trial">Start free trial</button>'}</div>`;return}
   const have=new Set(d.games.map(g=>g.sport));const sports=['all',...['football','nfl','nba','nhl','rugby'].filter(k=>have.has(k))];
   $('gChips').innerHTML=sports.map(k=>`<button id="gc-${k}" data-g="${k}" aria-pressed="${k==G.sport}">${SPN[k]}</button>`).join('');
-  const picked=new Map(me.picks.map(p=>[p.fid,p]));const unl=new Set(me.unlocks);
+  const picked=new Map(me.picks.map(p=>[p.fid,p]));
   const list=d.games.filter(g=>G.sport=='all'||g.sport==G.sport);const shown=list.slice(0,G.show);
   const days=[...new Set(shown.map(g=>localDate(g.date,g.time)))];
   $('gList').innerHTML=days.map(dd=>`<div class="day">${esc(dLong(dd))}</div><div class="glist">${shown.filter(g=>localDate(g.date,g.time)==dd).map(g=>{const pk=picked.get(g.fid);
-   const opts=(g.two?[0,2]:[0,1,2]).map(i=>`<button type="button" class="gopt${pk&&pk.choice==i?' on':''}" data-fid="${esc(g.fid)}" data-c="${i}" ${pk||me.left<=0?'disabled':''}><span>${esc(label(g,i))}</span><b>${g.rewards[i]} tokens</b></button>`).join('');
-   return `<div class="grow"><div class="gh"><span>${esc(g.lg)} · ${esc(kick(g.date,g.time)||'')}</span>${unl.has(g.fid)?'<span class="tag">Unlocked</span>':me.tokens>=cost?`<button class="btn sm" type="button" data-unlock="${esc(g.fid)}">Unlock · ${cost}</button>`:''}</div><div class="gopts">${opts}</div>${pk?`<div class="small">Your pick: <b>${esc(label(g,pk.choice))}</b> for ${pk.reward} tokens if right.</div>`:''}</div>`}).join('')}</div>`).join('')||'<div class="empty">No games open for picks right now. Check back soon.</div>';
+   const opts=(g.two?[0,2]:[0,1,2]).map(i=>`<button type="button" class="gopt${pk&&pk.choice==i?' on':''}" data-fid="${esc(g.fid)}" data-c="${i}" ${pk||me.left<=0?'disabled':''}><span>${esc(label(g,i))}</span><b>${g.rewards[i]} points</b></button>`).join('');
+   return `<div class="grow"><div class="gh"><span>${esc(g.lg)} · ${esc(kick(g.date,g.time)||'')}</span></div><div class="gopts">${opts}</div>${pk?`<div class="small">Your pick: <b>${esc(label(g,pk.choice))}</b> for ${pk.reward} points if right.</div>`:''}</div>`}).join('')}</div>`).join('')||'<div class="empty">No games open for picks right now. Check back soon.</div>';
   $('gMore').hidden=list.length<=G.show;
   const st={open:['Waiting',''],won:['Right','ok'],lost:['Wrong','no'],void:['Void','']};
-  $('gMine').innerHTML=me.picks.length?me.picks.slice(0,15).map(p=>`<div><span>${esc(p.h)} v ${esc(p.a)}${p.score?` (${p.score[0]}-${p.score[1]})`:''}<br><small>Picked ${esc(label(p,p.choice))} · ${p.status=='won'?'+'+p.reward:p.reward} tokens</small></span><span class="${st[p.status][1]}">${st[p.status][0]}</span></div>`).join(''):'<p class="small">No picks yet. Choose a winner above to start.</p>';
-  $('gUnl').innerHTML=d.unlocked.length?'<div class="grid">'+d.unlocked.map(f=>{const sv=sport;sport=f.sport;const h=card(f,f.sport!='football');sport=sv;return h}).join('')+'</div>':`<p class="small">Unlock a game with ${cost} tokens to see its full prediction here.</p>`;
+  $('gMine').innerHTML=me.picks.length?me.picks.slice(0,15).map(p=>`<div><span>${esc(p.h)} v ${esc(p.a)}${p.score?` (${p.score[0]}-${p.score[1]})`:''}<br><small>Picked ${esc(label(p,p.choice))} · ${p.status=='won'?'+'+p.reward:p.reward} points</small></span><span class="${st[p.status][1]}">${st[p.status][0]}</span></div>`).join(''):'<p class="small">No picks yet. Choose a winner above to start.</p>';
  }
  async function gload(){try{G.data=await api('GET','/api/picks');render()}catch(_){$('gList').innerHTML='<div class="empty">The picks game could not be loaded. Please try again shortly.</div>'}}
  $('gChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.sport=b.dataset.g;G.show=20;render()});
  $('gMore').addEventListener('click',()=>{G.show+=20;render()});
- $('game').addEventListener('click',async e=>{const o=e.target.closest('.gopt'),u=e.target.closest('[data-unlock]'),m=$('gMsg');if(!o&&!u)return;m.className='msg';
-  if(o){o.disabled=true;const j=await api('POST','/api/picks',{fid:o.dataset.fid,choice:+o.dataset.c});if(j.games)G.data=j;if(j.error){m.className='msg err';m.textContent=j.error}else m.textContent='Pick saved. Tokens are added automatically once the result is in.';render()}
-  if(u){const j=await api('POST','/api/unlock',{fid:u.dataset.unlock});if(j.error){m.className='msg err';m.textContent=j.error;return}m.textContent='Unlocked. The full prediction is in "Your unlocked predictions".';gload()}});
- $('gUnl').addEventListener('click',e=>{const b=e.target.closest('.info');if(!b)return;const p=b.closest('.m').querySelector('.bub');const o=b.getAttribute('aria-expanded')!='true';b.setAttribute('aria-expanded',o);p.hidden=!o});
+ $('game').addEventListener('click',async e=>{const o=e.target.closest('.gopt'),m=$('gMsg');if(!o)return;m.className='msg';
+  o.disabled=true;const j=await api('POST','/api/picks',{fid:o.dataset.fid,choice:+o.dataset.c});if(j.games)G.data=j;if(j.error){m.className='msg err';m.textContent=j.error}else m.textContent='Pick saved. Points are added automatically once the result is in.';render()});
  window.__gameLoad=gload;
 }
 window.__start=start;window.__load=load;

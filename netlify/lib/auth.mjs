@@ -1,10 +1,10 @@
-// Accounts and the one-time lifetime payment.
+// Accounts and subscriptions: a free trial, then monthly or yearly.
 // Settings (Netlify > Project configuration > Environment variables):
 //   SESSION_SECRET         optional; a long random string that signs the sign-in cookie (otherwise one is made and stored)
 //   STRIPE_SECRET_KEY      turns payments on (use a separate Stripe account from the shop)
-//   STRIPE_WEBHOOK_SECRET  lets Stripe tell the site about payments, refunds and disputes (recommended)
-//   EARLY_BIRD_PLACES / EARLY_PRICE_CENTS / LATER_PRICE_CENTS  optional; defaults 500, 3999 and 6499
-//   RESEND_API_KEY + MAIL_FROM  optional; password-reset emails
+//   STRIPE_WEBHOOK_SECRET  lets Stripe tell the site about renewals, cancellations and failed payments (needed)
+//   MONTHLY_PRICE_CENTS / YEARLY_PRICE_CENTS / TRIAL_DAYS  optional; defaults 799, 4999 and 7
+//   RESEND_API_KEY + MAIL_FROM  recommended; the reminder email before a trial ends, and password resets
 //   GOOGLE_CLIENT_ID       optional; shows "Continue with Google"
 import crypto from 'node:crypto';
 export const env = (k) => (globalThis.Netlify?.env?.get?.(k)) ?? process.env[k];
@@ -15,12 +15,14 @@ export const stripeKey = () => env('STRIPE_SECRET_KEY') || '';
 export const mailReady = () => !!(env('RESEND_API_KEY') && env('MAIL_FROM'));
 export const googleId = () => env('GOOGLE_CLIENT_ID') || null;
 const int = (k, d) => { const v = Math.round(Number(env(k))); return v > 0 ? v : d; };
-export const PRICING = () => ({ places: int('EARLY_BIRD_PLACES', 500), early: int('EARLY_PRICE_CENTS', 3999), later: int('LATER_PRICE_CENTS', 6499) });
-// The live offer, from the real number of paid lifetime sales.
-export function offerFor(sold) {
-  const P = PRICING(); const left = Math.max(0, P.places - sold);
-  return { early: left > 0, price: left > 0 ? P.early : P.later, earlyPrice: P.early, later: P.later, places: P.places, left, sold };
-}
+// Plans. Prices are sent to Stripe with each checkout, so nothing needs setting up in Stripe first.
+export const PLANS = () => ({
+  monthly: { cents: int('MONTHLY_PRICE_CENTS', 799), interval: 'month', name: 'Monthly' },
+  yearly: { cents: int('YEARLY_PRICE_CENTS', 4999), interval: 'year', name: 'Yearly' },
+});
+export const trialDays = () => int('TRIAL_DAYS', 7);
+export const eur = (c) => '€' + (c / 100).toFixed(2);
+export const DUBLIN_DATE = (t) => new Date(t).toLocaleDateString('en-IE', { timeZone: 'Europe/Dublin', day: 'numeric', month: 'long', year: 'numeric' });
 
 // Signing key: SESSION_SECRET if set, otherwise a random key the site makes once and keeps in storage (see users.mjs prep).
 let stored = null;
@@ -77,6 +79,15 @@ export const json = (body, status = 200, headers = {}) => {
   for (const [k, v] of Object.entries(headers)) { if (Array.isArray(v)) v.forEach((x) => h.append(k, x)); else h.set(k, v); }
   return new Response(JSON.stringify(body), { status, headers: h });
 };
+// Sends an email through Resend. Returns true when it was accepted.
+export async function sendMail({ to, subject, text, html }) {
+  if (!mailReady()) return false;
+  try {
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' }, body: JSON.stringify({ from: env('MAIL_FROM'), to, subject, text, html }) });
+    if (!r.ok) console.error('mail', r.status, await r.text());
+    return r.ok;
+  } catch (e) { console.error('mail', e.message); return false; }
+}
 export const origin = (req) => env('URL') || new URL(req.url).origin;
 export const okEmail = (e) => typeof e === 'string' && e.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 export const clientIp = (req) => req.headers.get('x-nf-client-connection-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';

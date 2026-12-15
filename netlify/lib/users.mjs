@@ -1,12 +1,11 @@
 // Accounts live in the "users" Blobs store. Passwords are stored only as scrypt hashes.
 //   e/<sha256 of email>  -> account id
 //   u/<id>               -> account
-//   sale/<checkout id>   -> one paid lifetime purchase (counted for the early-bird places)
-//   pi/<payment intent>  -> which account a payment belongs to (for refunds and disputes)
+//   c/<stripe customer>  -> account id (so Stripe's messages about a subscription find the account)
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 import { getStore } from '@netlify/blobs';
-import { sessionOf, offerFor, stripeKey, hasSecret, setStoredSecret } from './auth.mjs';
+import { sessionOf, stripeKey, hasSecret, setStoredSecret, stripe } from './auth.mjs';
 const scrypt = promisify(crypto.scrypt);
 export const ustore = () => getStore({ name: 'users', consistency: 'strong' });
 const ekey = (email) => 'e/' + crypto.createHash('sha256').update(String(email).trim().toLowerCase()).digest('hex');
@@ -30,44 +29,68 @@ export async function byEmail(email) { await prep(); const st = ustore(); const 
 export const byId = async (id) => { await prep(); return ustore().get('u/' + id, { type: 'json' }); };
 export const save = (u) => ustore().setJSON('u/' + u.id, u);
 export async function create(email, fields = {}) {
-  const st = ustore(); const u = { id: newId(), email: String(email).trim().toLowerCase(), created: Date.now(), adult: true, lifetime: null, sv: 0, ...fields };
+  const st = ustore(); const u = { id: newId(), email: String(email).trim().toLowerCase(), created: Date.now(), adult: true, sub: null, sv: 0, ...fields };
   await st.setJSON('u/' + u.id, u); await st.set(ekey(u.email), u.id); return u;
 }
-export async function remove(u) { const st = ustore(); await st.delete('u/' + u.id); await st.delete(ekey(u.email)); }
+export async function remove(u) { const st = ustore(); await st.delete('u/' + u.id); await st.delete(ekey(u.email)); if (u.customer) await st.delete('c/' + u.customer); }
 // The signed-in account, or null. A cookie from before a password change (sv) no longer works.
-export async function current(req) { await prep(); const s = sessionOf(req); if (!s) return null; const u = await byId(s.u); return u && (u.sv || 0) === (s.v || 0) ? u : null; }
-// What the account can see: 'none' (signed out), 'free' or 'premium'. Until payments are switched on, every account sees everything.
-export const tierOf = (u) => (!u ? 'none' : u.lifetime || !stripeKey() ? 'premium' : 'free');
-export const pub = (u) => (u ? { email: u.email, lifetime: !!u.lifetime, since: u.lifetime ? u.lifetime.at : null, google: !!u.google, password: !!u.pw } : null);
+export async function current(req) {
+  await prep(); const s = sessionOf(req); if (!s) return null;
+  const u = await byId(s.u); if (!u || (u.sv || 0) !== (s.v || 0)) return null;
+  return checkSub(u);
+}
 
-// Counting sales: one blob per paid checkout, so two buyers at once can't overwrite each other.
-let cache = { n: null, t: 0 };
-export async function soldCount(fresh = false) {
-  if (!fresh && cache.n != null && Date.now() - cache.t < 30e3) return cache.n;
-  let n = 0, cursor; const st = ustore();
-  do { const r = await st.list({ prefix: 'sale/', cursor }); n += r.blobs.length; cursor = r.cursor; } while (cursor);
-  cache = { n, t: Date.now() }; return n;
+// Subscriptions. Stripe's statuses that still give access: trialing, active, and past_due (while Stripe retries the card).
+const DAY = 864e5;
+export const LIVE = (status) => ['trialing', 'active', 'past_due'].includes(status);
+export const hasAccess = (u) => !!(u && u.sub && LIVE(u.sub.status) && (!u.sub.periodEnd || u.sub.periodEnd + 2 * DAY > Date.now()));
+// What the account can see: 'none' (signed out), 'account' (no trial or subscription) or 'premium'.
+// Until payments are switched on, every account sees everything.
+export const tierOf = (u) => (!u ? 'none' : !stripeKey() || hasAccess(u) ? 'premium' : 'account');
+export const pub = (u) => (u ? {
+  email: u.email, google: !!u.google, password: !!u.pw, trialUsed: !!u.trialUsed, access: hasAccess(u),
+  sub: u.sub ? { status: u.sub.status, plan: u.sub.plan, cents: u.sub.cents, interval: u.sub.interval, trialEnd: u.sub.trialEnd, periodEnd: u.sub.periodEnd, cancelAt: u.sub.cancelAt } : null,
+} : null);
+
+const ms = (t) => (t ? t * 1000 : null);
+// Saves what Stripe says about a subscription onto its account. Safe to call many times with the same data.
+export async function syncSub(sub, userId) {
+  if (!sub || !sub.id) return null;
+  const st = ustore();
+  const id = userId || sub.metadata?.user || (sub.customer ? await st.get('c/' + sub.customer) : null);
+  const u = id ? await byId(id) : null; if (!u) return null;
+  const item = sub.items?.data?.[0] || {}; const price = item.price || item.plan || {};
+  const interval = price.recurring?.interval || price.interval || 'month';
+  const next = {
+    id: sub.id, status: sub.status, created: ms(sub.created),
+    plan: sub.metadata?.plan || (interval === 'year' ? 'yearly' : 'monthly'), cents: price.unit_amount ?? price.amount ?? null, interval,
+    trialEnd: ms(sub.trial_end), periodEnd: ms(sub.current_period_end ?? item.current_period_end),
+    cancelAt: sub.cancel_at_period_end ? ms(sub.current_period_end ?? item.current_period_end) : ms(sub.cancel_at),
+    checked: Date.now(),
+  };
+  const cur = u.sub;
+  if (cur && cur.id !== sub.id && LIVE(cur.status)) {
+    if (!LIVE(next.status)) return u; // an older, ended subscription: keep the live one
+    if ((next.created || 0) > (cur.created || 0)) {
+      // A second subscription started while one was already running (two checkouts at once): cancel the newer one so nobody pays twice.
+      try { await stripe('subscriptions/' + sub.id, null, 'DELETE'); } catch (e) { console.error('cancel duplicate', e.message); }
+      return u;
+    }
+  }
+  u.sub = next; u.trialUsed = true;
+  if (sub.customer && u.customer !== sub.customer) { u.customer = sub.customer; await st.set('c/' + sub.customer, u.id); }
+  await save(u); return u;
 }
-export const offer = async (fresh) => offerFor(await soldCount(fresh));
-// What the browser sees: the prices and the 500 limit, never how many have sold.
-export const publicOffer = async () => { const { early, price, earlyPrice, later, places } = await offer(); return { early, price, earlyPrice, later, places }; };
-// Gives lifetime access for a paid Stripe Checkout session. Safe to call twice for the same session.
-export async function grant(s) {
-  if (!s || s.payment_status !== 'paid' || s.mode !== 'payment') return null;
-  const id = s.client_reference_id || s.metadata?.user; if (!id) return null;
-  const st = ustore(); const u = await byId(id); if (!u) return null;
-  if (!(await st.get('sale/' + s.id))) { await st.setJSON('sale/' + s.id, { at: Date.now(), user: id, cents: s.amount_total, offer: s.metadata?.offer || null }); cache.n = null; }
-  if (s.payment_intent) await st.setJSON('pi/' + s.payment_intent, { user: id, session: s.id });
-  if (!u.lifetime || u.lifetime.session !== s.id) { u.lifetime = { at: Date.now(), session: s.id, pi: s.payment_intent || null, cents: s.amount_total, offer: s.metadata?.offer || null, customer: s.customer || null }; await save(u); }
-  return u;
+// If Stripe hasn't been asked about this subscription for 6 hours, or its period looks over, asks again (in case a message from Stripe was missed).
+export async function checkSub(u) {
+  if (!u || !u.sub || !stripeKey()) return u;
+  const stale = Date.now() - (u.sub.checked || 0) > 6 * 3600e3;
+  const due = LIVE(u.sub.status) && u.sub.periodEnd && u.sub.periodEnd < Date.now();
+  if (!stale && !due) return u;
+  if (!LIVE(u.sub.status) && u.sub.status !== 'incomplete') return u;
+  try { const s = await stripe('subscriptions/' + u.sub.id); return (await syncSub(s, u.id)) || u; } catch (e) { console.error('checkSub', e.message); return u; }
 }
-// Takes lifetime access away after a full refund or a dispute, and frees the early-bird place.
-export async function revoke(pi, why) {
-  const st = ustore(); const m = await st.get('pi/' + pi, { type: 'json' }); if (!m) return false;
-  const u = await byId(m.user); await st.delete('sale/' + m.session); cache.n = null;
-  if (u && u.lifetime && u.lifetime.pi === pi) { u.ended = { at: Date.now(), why, session: m.session }; u.lifetime = null; await save(u); }
-  return true;
-}
+
 // Simple counters for rate limits, keyed by day or hour.
 export async function bump(key, limit) { const st = ustore(); const n = (Number(await st.get('rl/' + key)) || 0) + 1; await st.set('rl/' + key, String(n)); return n <= limit; }
 export const ipKey = (ip) => crypto.createHash('sha256').update(String(ip)).digest('hex').slice(0, 24);

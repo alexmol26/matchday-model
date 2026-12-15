@@ -1,6 +1,6 @@
-// Change password: POST {action:'password', current, next}. Delete account: POST {action:'delete', password}.
-import { json, body, sessionCookie, clearCookies } from '../lib/auth.mjs';
-import { current, checkPw, hashPw, pwProblem, save, remove } from '../lib/users.mjs';
+// Change password: POST {action:'password', current, next}. Delete account (cancels any subscription): POST {action:'delete', password}.
+import { json, body, sessionCookie, clearCookies, stripe, stripeKey } from '../lib/auth.mjs';
+import { current, checkPw, hashPw, pwProblem, save, remove, LIVE } from '../lib/users.mjs';
 import { pstore } from '../lib/picks.mjs';
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
@@ -15,6 +15,11 @@ export default async (req) => {
   }
   if (b.action === 'delete') {
     if (!(await okPw(b.password))) return json({ error: 'Your password is not right.' }, 400);
+    // Cancel any running subscription first, so a deleted account is never charged again.
+    if (u.sub && LIVE(u.sub.status) && stripeKey()) {
+      try { await stripe('subscriptions/' + u.sub.id, null, 'DELETE'); }
+      catch (e) { console.error('delete cancel', e.message); return json({ error: 'We could not cancel your subscription just now, so your account was not deleted. Please try again.' }, 502); }
+    }
     await remove(u); try { await pstore().delete('p/' + u.id); } catch {}
     return json({ ok: true }, 200, { 'Set-Cookie': clearCookies() });
   }

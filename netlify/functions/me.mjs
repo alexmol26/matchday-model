@@ -1,8 +1,8 @@
 // Account status for the account page.
-import { stripeKey, mailReady, googleId, json } from '../lib/auth.mjs';
-import { current, publicOffer, pub } from '../lib/users.mjs';
+import { stripeKey, mailReady, googleId, json, PLANS, trialDays } from '../lib/auth.mjs';
+import { current, pub } from '../lib/users.mjs';
 export default async (req) => {
   const u = await current(req);
-  return json({ payments: !!stripeKey(), mail: mailReady(), google: googleId(), offer: await publicOffer(), signedIn: !!u, member: pub(u) });
+  return json({ payments: !!stripeKey(), mail: mailReady(), google: googleId(), plans: PLANS(), trialDays: trialDays(), trial: !u || !u.trialUsed, signedIn: !!u, member: pub(u) });
 };
 export const config = { path: '/api/me' };

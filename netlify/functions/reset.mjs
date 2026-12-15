@@ -1,6 +1,6 @@
 // Forgotten password. POST {email}: emails a link that works for one hour. POST {token, password}: sets a new password.
 import crypto from 'node:crypto';
-import { json, body, okEmail, sign, verify, origin, mailReady, env, sessionCookie, clientIp } from '../lib/auth.mjs';
+import { json, body, okEmail, sign, verify, origin, mailReady, sendMail, sessionCookie, clientIp } from '../lib/auth.mjs';
 import { byEmail, byId, hashPw, pwProblem, save, bump, ipKey, prep } from '../lib/users.mjs';
 const stamp = (u) => crypto.createHash('sha256').update(JSON.stringify(u.pw || u.id)).digest('hex').slice(0, 16);
 export default async (req) => {
@@ -21,13 +21,9 @@ export default async (req) => {
   const u = await byEmail(email);
   if (u) {
     const link = `${origin(req)}/account.html?reset=${encodeURIComponent(sign({ t: 'reset', u: u.id, s: stamp(u), x: Date.now() + 3600e3 }))}`;
-    try {
-      const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: env('MAIL_FROM'), to: email, subject: 'Reset your Sixty Forty password',
-          text: `Open this link within an hour to choose a new password:\n\n${link}\n\nIf you didn't ask for this, you can ignore this email.\n\nSixty Forty. 18+ only. gamblingcare.ie`,
-          html: `<p>Open this link within an hour to choose a new password:</p><p><a href="${link}">Choose a new password</a></p><p>If you didn't ask for this, you can ignore this email.</p><p style="color:#666">Sixty Forty. 18+ only. <a href="https://gamblingcare.ie">gamblingcare.ie</a></p>` }) });
-      if (!r.ok) console.error('reset mail', r.status, await r.text());
-    } catch (e) { console.error('reset', e.message); }
+    await sendMail({ to: email, subject: 'Reset your Sixty Forty password',
+      text: `Open this link within an hour to choose a new password:\n\n${link}\n\nIf you didn't ask for this, you can ignore this email.\n\nSixty Forty. 18+ only. gamblingcare.ie`,
+      html: `<p>Open this link within an hour to choose a new password:</p><p><a href="${link}">Choose a new password</a></p><p>If you didn't ask for this, you can ignore this email.</p><p style="color:#666">Sixty Forty. 18+ only. <a href="https://gamblingcare.ie">gamblingcare.ie</a></p>` });
   }
   // Same answer either way, so nobody can check who has an account.
   return json({ ok: true });

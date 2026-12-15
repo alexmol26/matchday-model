@@ -1,7 +1,7 @@
 // Makes Sixty Forty installable and keeps working on a weak signal.
 // Pages: network first, cached copy if offline.
 // Predictions, payments, sign-in and account calls are never cached, because they depend on who is signed in.
-const V = 'sf-v5';
+const V = 'sf-v6';
 const SHELL = ['/', '/index.html', '/site.css', '/account.html', '/terms.html', '/privacy.html', '/logo.svg', '/icons/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
