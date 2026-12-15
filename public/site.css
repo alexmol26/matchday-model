@@ -314,3 +314,8 @@ footer.slim .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:
 @media(max-width:600px){.top .wrap{min-height:62px;gap:8px 12px}.brand{font-size:21px}.brand svg{width:30px;height:30px}.hdr-cta .signin{font-size:14px}.hdr-cta .btn.sm{padding:0 14px;font-size:14px}.cta-stack .tagline{display:none}.tabs{top:62px}html{scroll-padding-top:80px}table{font-size:13px}.m dl{grid-template-columns:repeat(2,minmax(0,1fr))}.lockstrip{grid-template-columns:minmax(0,1fr)}.lockstrip svg{display:none}.gstat{grid-template-columns:1fr 1fr}.gprog{grid-column:1/-1;order:3}.offer{padding:22px}.offer .amt strong{font-size:54px}.notice{padding:8px 40px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}html{scroll-behavior:auto}}
 @media(display-mode:standalone){.top{padding-top:env(safe-area-inset-top,0px)}}
+/* weekly email */
+.newsbox{width:min(560px,100%);margin:0 auto;display:grid;gap:12px}
+.newsbox .row{display:flex;gap:10px;flex-wrap:wrap}
+.newsbox input[type=email]{flex:1 1 220px;min-height:52px;border-radius:999px;border:1.5px solid var(--bd);background:var(--card);color:var(--ink);padding:0 20px;font-size:16px}
+.newsbox .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
