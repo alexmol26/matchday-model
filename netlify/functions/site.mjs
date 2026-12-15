@@ -1,6 +1,6 @@
 import { store } from '../lib/util.mjs';
 import { gate } from '../lib/gate.mjs';
-import { member, stripeKey, priceCents } from '../lib/auth.mjs';
+import { member, stripeKey, prices } from '../lib/auth.mjs';
 import snapshot from '../lib/snapshot.json' with { type: 'json' };
 const KEYS = ['football', 'nfl', 'nba', 'nhl', 'rugby', 'racing'];
 export default async (req) => {
@@ -13,10 +13,10 @@ export default async (req) => {
   const payments = !!stripeKey();
   const m = await member(req);
   // Until payments are switched on, everything stays open.
-  const premium = !payments || m.premium;
+  const tier = payments ? m.tier || 'free' : 'premium';
   const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' };
   if (m.cookie) headers['Set-Cookie'] = m.cookie;
-  const body = { premium, payments, member: m.email ? { email: m.email, premium: !!m.premium } : null, price: priceCents(), sections: premium ? secs : gate(secs) };
+  const body = { tier, payments, member: m.email ? { email: m.email, tier: m.tier || 'free' } : null, prices: prices(), sections: gate(secs, tier) };
   return new Response(JSON.stringify(body), { headers });
 };
 export const config = { path: '/api/site' };

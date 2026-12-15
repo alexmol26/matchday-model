@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your account</title>
-<meta name="claude:search" content="Account page for Matchday Model Premium members: shows whether Premium is active, opens Stripe billing to update a card or cancel, signs out, and sends an email sign-in link for a new device.">
+<meta name="claude:search" content="Account page for Matchday Model members: shows whether Plus or Premium is active, lets Plus members upgrade to Premium, opens Stripe billing to update a card or cancel, signs out, and sends an email sign-in link for a new device.">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#072a1e"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Matchday"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
  <div class="panel" id="state"><p class="sub">Checking your membership…</p></div>
  <div class="panel" id="signin" hidden>
   <h2 style="margin-top:0">Sign in on this device</h2>
-  <p class="sub">Enter the email you joined Premium with and we'll send you a sign-in link. It works for 30 minutes.</p>
+  <p class="sub">Enter the email you joined with and we'll send you a sign-in link. It works for 30 minutes.</p>
   <form class="join" id="lf" novalidate>
    <label class="f" for="lEmail">Email<input type="email" id="lEmail" autocomplete="email" required placeholder="you@example.com"></label>
    <button class="btn dark" id="lGo" type="submit">Email me a sign-in link</button>
@@ -37,22 +37,25 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=new URLSearchParams(location.search);
-const notes={welcome:'Welcome to Premium. Every prediction is now unlocked on this device.',signedin:'You are signed in on this device.'};
+const notes={welcome:'Welcome aboard. Your membership is now unlocked on this device.',signedin:'You are signed in on this device.',upgraded:'You now have Premium. Every prediction and detail is unlocked.'};
 const errs={expired:'That sign-in link has expired or was already used. Ask for a new one below.',pending:'Your payment is still being confirmed. Refresh this page in a minute.',error:'We could not confirm your payment just now. If you were charged, refresh this page in a minute or contact us.'};
-const b=q.get('welcome')?notes.welcome:q.get('signedin')?notes.signedin:errs[q.get('link')]||errs[q.get('pay')];
-if(b)$('banner').innerHTML='<div class="note" style="border-color:'+(q.get('welcome')||q.get('signedin')?'var(--good)':'var(--bad)')+'">'+esc(b)+'</div>';
+const b=q.get('welcome')?notes.welcome:q.get('upgraded')?notes.upgraded:q.get('signedin')?notes.signedin:errs[q.get('link')]||errs[q.get('pay')];
+if(b)$('banner').innerHTML='<div class="note" style="border-color:'+(q.get('welcome')||q.get('signedin')||q.get('upgraded')?'var(--good)':'var(--bad)')+'">'+esc(b)+'</div>';
 async function post(u,body){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});return r.json()}
 async function show(){
  let me;try{me=await (await fetch('/api/me',{cache:'no-store'})).json()}catch(_){$('state').innerHTML='<p>Could not reach the server. Please try again.</p>';return}
- const price='€'+(me.price/100).toFixed(2)+' a month';
- if(!me.payments){$('state').innerHTML='<h2 style="margin-top:0">Premium opens soon</h2><p class="sub">Every prediction is free for everyone until then.</p><a class="btn dark" href="/#predictions">See predictions</a>';return}
+ const eur=c=>'€'+(c/100).toFixed(2);const P=me.prices;const name={plus:'Plus',premium:'Premium'}[me.tier];
+ if(!me.payments){$('state').innerHTML='<h2 style="margin-top:0">Memberships open soon</h2><p class="sub">Every prediction is free for everyone until then.</p><a class="btn dark" href="/#predictions">See predictions</a>';return}
  if(me.signedIn){
-  $('state').innerHTML='<div class="status"><h2 style="margin:0">'+(me.premium?'Premium is active':'No active Premium plan')+'</h2>'+(me.premium?'<span class="tag">Premium</span>':'')+'</div><p class="sub">Signed in as '+esc(me.email)+'.'+(me.premium?' Update your card, see receipts or cancel on the billing page.':' Your plan has ended or a payment failed. You can restart it on the billing page or join again.')+'</p><div class="cta"><button class="btn dark" id="bill" type="button">Manage billing</button><a class="btn ghost" href="/#predictions">Go to predictions</a><button class="btn ghost" id="out" type="button">Sign out</button></div><div class="msg" id="sMsg" role="status" aria-live="polite"></div>';
+  $('state').innerHTML='<div class="status"><h2 style="margin:0">'+(name?name+' is active':'No active plan')+'</h2>'+(name?'<span class="tag">'+name+'</span>':'')+'</div><p class="sub">Signed in as '+esc(me.email)+'.'+(name?' Update your card, see receipts or cancel on the billing page.':' Your plan has ended or a payment failed. You can restart it on the billing page or join again.')+'</p>'
+   +(me.tier=='plus'?'<div class="panel" style="margin:14px 0"><h3>Upgrade to Premium for '+eur(P.premium)+' a month</h3><p class="sub">Adds expected goals, over 2.5 goals, both teams to score, predicted margins and totals, and horse racing. You only pay the difference for the rest of this month, added to your next bill.</p><label class="ck" for="uAdult" style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" id="uAdult"><span>I am 18 or over and want Premium to start now.</span></label><button class="btn" id="up" type="button">Upgrade to Premium</button></div>':'')
+   +'<div class="cta"><button class="btn dark" id="bill" type="button">Manage billing</button><a class="btn ghost" href="/#predictions">Go to predictions</a><button class="btn ghost" id="out" type="button">Sign out</button></div><div class="msg" id="sMsg" role="status" aria-live="polite"></div>';
   $('bill').onclick=async()=>{$('sMsg').textContent='Opening billing…';try{const j=await post('/api/portal');if(j.url)location.href=j.url;else{$('sMsg').className='msg err';$('sMsg').textContent=j.error}}catch(_){$('sMsg').className='msg err';$('sMsg').textContent='Could not open billing. Please try again.'}};
   $('out').onclick=async()=>{await post('/api/logout');location.href='/account.html'};
+  if($('up'))$('up').onclick=async()=>{const m=$('sMsg');m.className='msg';if(!$('uAdult').checked){m.className='msg err';m.textContent='Please tick the box to confirm.';return}$('up').disabled=true;m.textContent='Upgrading…';try{const j=await post('/api/upgrade',{adult:true});if(j.ok){location.href='/account.html?upgraded=1';return}m.className='msg err';m.textContent=j.error}catch(_){m.className='msg err';m.textContent='Could not upgrade just now. Please try again.'}$('up').disabled=false};
   return;
  }
- $('state').innerHTML='<h2 style="margin-top:0">Not signed in</h2><p class="sub">Premium is '+esc(price)+' and unlocks every prediction in every sport. Cancel any time.</p><a class="btn dark" href="/#pricing">Join Premium</a>';
+ $('state').innerHTML='<h2 style="margin-top:0">Not signed in</h2><p class="sub">Plus is '+eur(P.plus)+' a month for every game in every sport. Premium is '+eur(P.premium)+' a month and adds all the detail and horse racing. Cancel any time.</p><a class="btn dark" href="/#pricing">See plans</a>';
  $('signin').hidden=false;
  if(!me.emailSignIn){$('lf').innerHTML='<p class="sub">Email sign-in is not switched on yet. Open the site on the device you joined with, or contact us and we will help.</p>'}
 }

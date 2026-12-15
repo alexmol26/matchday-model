@@ -24,17 +24,21 @@ Track records are walk-forward: each week the model is refitted on earlier games
 
 `node tools/snapshot.mjs <football csv files> --nfl games.csv --espn espn.txt --fixtures fixtures.json --now YYYY-MM-DD`
 
-## Premium subscription (Stripe)
+## Memberships (Stripe): Free, Plus and Premium
 
-Free visitors see every track record, Premier League win chances and the next two games in each other sport (`netlify/lib/gate.mjs`). Premium members see everything. The gating happens on the server, so locked predictions never reach a free visitor's browser. Until `STRIPE_SECRET_KEY` is set, everything is open and the Join button says "Premium opens soon".
+- Free: next 5 Premier League games and next 2 games in each other sport, every track record.
+- Plus (EUR 2.99/month): every game in every football league and every NFL, NBA, NHL and rugby game, with win chances, predicted score and "how we got this".
+- Premium (EUR 4.99/month): everything, plus expected goals, over 2.5, both teams to score, margins, totals and horse racing.
+
+Gating happens on the server (`netlify/lib/gate.mjs`), so locked predictions never reach the browser. Until `STRIPE_SECRET_KEY` is set, everything is open and the Join button says "Memberships open soon".
 
 Environment variables (Netlify > Project configuration > Environment variables):
 
-- `STRIPE_SECRET_KEY` (required for payments). Use a Stripe account that is separate from any other business. The Premium product and a EUR 4.99 monthly price are created automatically on the first sign-up (lookup key `matchday-premium-monthly`).
-- `PREMIUM_PRICE_CENTS` (optional, default 499). Only used when the price is first created; to change a live price, set `STRIPE_PRICE_ID` to a new price.
+- `STRIPE_SECRET_KEY` (required for payments). Use a Stripe account separate from any other business. Products and monthly prices are created automatically on first sign-up (lookup keys `matchday-plus-monthly`, `matchday-premium-monthly`).
+- `PLUS_PRICE_CENTS` / `PREMIUM_PRICE_CENTS` (optional, defaults 299 / 499). Only used when a price is first created; to change a live price, set `STRIPE_PLUS_PRICE_ID` / `STRIPE_PRICE_ID` to a new Stripe price.
 - `SESSION_SECRET` (optional, recommended): a long random string that signs the sign-in cookie.
-- `RESEND_API_KEY` and `MAIL_FROM` (optional): turn on "email me a sign-in link" for members on a new device.
+- `RESEND_API_KEY` and `MAIL_FROM` (optional): "email me a sign-in link" for members on a new device.
 
 In Stripe, turn on the customer portal (Settings > Billing > Customer portal) so members can cancel and update cards from "Manage billing".
 
-Functions: `subscribe` (Stripe Checkout), `welcome` (confirms payment, sets the cookie), `me`, `portal`, `login`, `logout`. Membership is re-checked with Stripe every 6 hours, so a cancelled plan locks again on its own.
+Functions: `subscribe` (Stripe Checkout for either plan), `welcome` (confirms payment, sets the cookie), `upgrade` (Plus to Premium with proration), `me`, `portal`, `login`, `logout`. Plans are re-checked with Stripe every 6 hours, so a cancelled plan locks again on its own.
