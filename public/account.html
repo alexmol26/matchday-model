@@ -3,6 +3,7 @@
 <title>Your account</title>
 <meta name="claude:search" content="Account page for Matchday Model Premium members: shows whether Premium is active, opens Stripe billing to update a card or cancel, signs out, and sends an email sign-in link for a new device.">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#072a1e"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Matchday"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
@@ -62,4 +63,4 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const m=$('lMsg')
  $('lGo').disabled=false});
 show();
 }
-</script></body></html>
+</script><script>if("serviceWorker" in navigator&&!window.__PREVIEW)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script></body></html>

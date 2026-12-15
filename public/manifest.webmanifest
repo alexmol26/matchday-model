@@ -1,0 +1,16 @@
+{
+  "name": "Matchday Model",
+  "short_name": "Matchday",
+  "description": "Sports predictions with an honest track record. 18+.",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#072a1e",
+  "theme_color": "#072a1e",
+  "categories": ["sports"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

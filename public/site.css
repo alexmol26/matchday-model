@@ -49,6 +49,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .feat .lab{font-size:13px;color:var(--onmute)}
 .feat .tm{display:flex;justify-content:space-between;gap:10px;font:800 clamp(18px,2.6vw,26px) Archivo,sans-serif;margin:4px 0 10px}
 
+.appsteps{margin-top:18px;background:#061810;border:1px solid #ffffff26;border-radius:14px;padding:16px 18px;color:var(--on);max-width:30em}
+.appsteps ol{margin:10px 0 14px;padding-left:20px;color:var(--onmute);display:grid;gap:6px}.appsteps svg{vertical-align:-3px}
+@media(display-mode:standalone){.top{padding-top:env(safe-area-inset-top,0px)}}
 /* bars */
 .bar{display:flex;height:28px;border-radius:7px;overflow:hidden;font:700 13px Inter,sans-serif;gap:2px}
 .bar span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}

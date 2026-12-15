@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matchday Model</title>
-<meta name="claude:search" content="A sports predictions website with win chances from statistical models for European football leagues, the NFL, NBA, NHL, rugby union and UK and Irish horse racing, with a free tier and a monthly Premium subscription. Each sport shows an honest track record against bookmaker odds, plus an 18+ safer gambling section. Clean, official sports-data look with a deep pitch-green header, white pages and a chalk-lime accent.">
+<meta name="claude:search" content="A sports predictions website with win chances from statistical models for European football leagues, the NFL, NBA, NHL, rugby union and UK and Irish horse racing, with a free tier and a monthly Premium subscription, installable as a home-screen app on phones. Each sport shows an honest track record against bookmaker odds, plus an 18+ safer gambling section. Clean, official sports-data look with a deep pitch-green header, white pages and a chalk-lime accent.">
 <meta name="description" content="Sports predictions with an honest track record: football, NFL, NBA, NHL, rugby and horse racing. Free and Premium. 18+.">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#072a1e"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Matchday"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
@@ -17,7 +18,8 @@
  <div>
   <h1>Sports predictions with an honest scorecard</h1>
   <p>Win chances for European football, the NFL, NBA, NHL, rugby union and UK and Irish horse racing, from statistical models refreshed every day. Every sport shows how often its model has been right, including where the bookmakers did better.</p>
-  <div class="cta"><a class="btn" href="#predictions">See today's predictions</a><a class="btn ghost" href="#pricing" id="heroPro">Go Premium</a></div>
+  <div class="cta"><a class="btn" href="#predictions">See today's predictions</a><a class="btn ghost" href="#pricing" id="heroPro">Go Premium</a><button class="btn ghost" type="button" id="getApp" hidden>Get the app</button></div>
+  <div class="appsteps" id="appSteps" hidden><b>Add Matchday Model to your home screen</b><ol><li>Tap the Share button <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-label="Share icon"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> at the bottom (or top) of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The icon opens Matchday Model full screen.</li></ol><button class="btn" type="button" id="appClose">Got it</button></div>
   <div class="trust" id="heroStats"></div>
  </div>
  <div class="pitch" aria-label="Featured match">
@@ -238,6 +240,14 @@ async function load(){
 }
 function start(d){D=d;const h=location.hash.slice(1);if(ORDER.some(o=>o[0]==h))sport=h;renderHero();renderPlan();render()}
 window.__start=start;
+{let deferred=null;const btn=$('getApp'),steps=$('appSteps');
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(!standalone&&ios)btn.hidden=false;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)btn.hidden=false});
+ addEventListener('appinstalled',()=>{btn.hidden=true;deferred=null});
+ btn.addEventListener('click',async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null;btn.hidden=true}else{steps.hidden=false;$('appClose').focus()}});
+ $('appClose').addEventListener('click',()=>{steps.hidden=true;btn.focus()});}
 load().then(start).catch(()=>{$('list').innerHTML='<div class="empty">Predictions could not be loaded. Please try again shortly.</div>'});
 }
-</script></body></html>
+</script><script>if("serviceWorker" in navigator&&!window.__PREVIEW)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script></body></html>
