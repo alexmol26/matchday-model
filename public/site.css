@@ -56,7 +56,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 /* bars */
 .bar{display:flex;height:28px;border-radius:7px;overflow:hidden;font:700 13px var(--bf);gap:2px}
 .bar span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}
-.bar .h{background:var(--home)}.bar .d{background:var(--draw);color:var(--ondraw,#0c1a14)}.bar .a{background:var(--away)}
+.bar .h{background:var(--home);color:var(--onhome,#fff)}.bar .d{background:var(--draw);color:var(--ondraw,#0c1a14)}.bar .a{background:var(--away)}
 .key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:0 0 6px;flex-wrap:wrap}
 .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 
@@ -181,3 +181,8 @@ footer h3{color:var(--on);font-size:15px;margin-bottom:8px}
 :root[data-skin=claret]{--field:#5a1230;--field2:#3e0a20;--fieldhi:#8a2149;--chalk:#9ad8ff;--onchalk:#2a0715;--acc:light-dark(#8a1c47,#ffa3c4);--home:#8a1c47;--away:#2f8fd6;--draw:light-dark(#cfc5c9,#5e4c54);--ink:light-dark(#1f0e15,#f7eef2);--mute:light-dark(#68525b,#c2aab4);--bg:light-dark(#ffffff,#16080e);--card:light-dark(#fff,#241119);--soft:light-dark(#f8f2f4,#1d0c13);--bd:light-dark(#eadfe3,#3a2029);--on:#fff6f9;--onmute:#e6c4d1;--good:light-dark(#1d7a4c,#7fd8a5);--hf:Sora,"Arial Black",sans-serif;--hs:100%;--bf:Inter,system-ui,sans-serif}
 :root[data-skin=teal]{--field:#0b4a4f;--field2:#073539;--fieldhi:#13777d;--chalk:#ff8a5c;--onchalk:#2a0f05;--acc:light-dark(#0a7c84,#6fd6db);--home:#0f9aa0;--away:#e8603c;--draw:light-dark(#c3cccc,#4c5b5c);--ink:light-dark(#0e1d1f,#ecf6f6);--mute:light-dark(#4d6163,#a6bdbf);--bg:light-dark(#ffffff,#071517);--card:light-dark(#fff,#0f2427);--soft:light-dark(#f1f6f6,#0b1d20);--bd:light-dark(#dbe6e6,#1f3a3d);--on:#f2fbfb;--onmute:#b6d6d8;--good:light-dark(#0a7c84,#6fd6db);--hf:"Space Grotesk",Arial,sans-serif;--hs:100%;--bf:Inter,system-ui,sans-serif}
 :root[data-skin=cobalt] h1,:root[data-skin=cobalt] h2{text-transform:none;letter-spacing:0}
+
+:root[data-skin=black]{--field:#111111;--field2:#000000;--fieldhi:#3a3200;--chalk:#ffd400;--onchalk:#111;--acc:light-dark(#7a5a00,#ffd400);--home:#ffd400;--onhome:#111;--away:light-dark(#1c1c1c,#8a8a8a);--draw:light-dark(#cfcfcf,#4a4a4a);--ondraw:light-dark(#111,#fff);--ink:light-dark(#111,#f5f5f5);--mute:light-dark(#555,#b0b0b0);--bg:light-dark(#ffffff,#0b0b0b);--card:light-dark(#fff,#161616);--soft:light-dark(#f5f5f2,#121212);--bd:light-dark(#e2e2dc,#2a2a2a);--on:#fafafa;--onmute:#c8c8c8;--good:light-dark(#1d7a3c,#7fd88d);--hf:"Barlow Condensed","Arial Narrow",sans-serif;--hs:100%;--bf:Barlow,system-ui,sans-serif}
+:root[data-skin=black] .race li .rb i{background:var(--chalk)}
+:root[data-skin=black] .cal .tr i{background:light-dark(#111,#ffd400)}
+:root[data-skin=black] .btn.dark{background:#111;color:#ffd400}
