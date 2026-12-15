@@ -49,6 +49,8 @@ export async function soldCount(fresh = false) {
   cache = { n, t: Date.now() }; return n;
 }
 export const offer = async (fresh) => offerFor(await soldCount(fresh));
+// What the browser sees: the prices and the 500 limit, never how many have sold.
+export const publicOffer = async () => { const { early, price, earlyPrice, later, places } = await offer(); return { early, price, earlyPrice, later, places }; };
 // Gives lifetime access for a paid Stripe Checkout session. Safe to call twice for the same session.
 export async function grant(s) {
   if (!s || s.payment_status !== 'paid' || s.mode !== 'payment') return null;

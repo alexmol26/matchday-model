@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-IE" data-skin="black"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sixty Forty</title>
-<meta name="claude:search" content="A sports predictions website, Sixty Forty, in black and bright yellow. A sales-style landing page: a yellow announcement bar for an early-bird lifetime offer (€39.99 once for the first 500 members, then €64.99) with a live count of places left, a sticky header, a big black hero headline, three step cards, a carousel of real recent calls marked right or wrong, a pricing card, a 'what does a percentage really mean' slider calculator, a free picks game, an honest track record against bookmakers, FAQs and a rounded yellow footer. Predictions for European football, the NFL, NBA, NHL, rugby union and horse racing only show after you create a free account; lifetime access unlocks everything. 18+ and safer-gambling messaging throughout.">
+<meta name="claude:search" content="A sports predictions website, Sixty Forty, in black and bright yellow. A sales-style landing page: a yellow announcement bar for an early-bird lifetime offer (€39.99 once for the first 500 members, then €64.99) a sticky header, a big black hero headline, three step cards, a carousel of real recent calls marked right or wrong, a pricing card, a 'what does a percentage really mean' slider calculator, a free picks game, an honest track record against bookmakers, FAQs and a rounded yellow footer. Predictions for European football, the NFL, NBA, NHL, rugby union and horse racing only show after you create a free account; lifetime access unlocks everything. 18+ and safer-gambling messaging throughout.">
 <meta name="description" content="Win chances and predicted scores for football, NFL, NBA, NHL, rugby and horse racing, with every call tested in public. Free account, lifetime access from €39.99. 18+.">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Sixty Forty"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -59,14 +59,12 @@
  <h2>One payment. Every prediction.</h2>
  <p class="sub">No subscription and nothing to cancel. The track record stays public, so you can judge us before you pay.</p>
  <div class="offerwrap">
-  <span class="badge soft" id="placesPill" hidden></span>
   <div class="offer" id="offer">
    <div class="toprow"><span class="badge dark">Pay once · no subscription</span><span class="badge" id="offerTag">Early-bird price</span></div>
    <div class="title"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="lg-bg" width="100" height="100" rx="22"/><g transform="translate(12 12) scale(.76)"><path class="lg-b" d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z"/><path class="lg-a" d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z"/><path class="lg-s" d="M50 12 V50 L72.3 80.7" fill="none" stroke-width="5" stroke-linejoin="round"/></g></svg><h3>Lifetime access</h3></div>
    <p class="lede">Every prediction in every sport we cover, for as long as Sixty Forty runs.</p>
    <div class="amt"><strong id="offerPrice">€39.99</strong><span>once</span></div>
    <p class="then" id="offerThen"></p>
-   <div id="meterWrap"><div class="meter" aria-hidden="true"><i id="meterBar" style="width:0%"></i></div><p class="small" id="meterText" style="margin:0 0 6px"></p></div>
    <ul class="incl"><li>Every game in all 18 football leagues, plus every NFL, NBA, NHL and rugby game</li><li>Expected goals, over 2.5 goals and both teams to score</li><li>Predicted margins and total points</li><li id="raceLine">UK and Irish horse racing with a chance for every runner</li><li>Every future season, with no renewals</li></ul>
    <div class="buy" id="buy"></div>
    <div class="checks"><span>Instant access</span><span>Pay once</span><span>Secure checkout by Stripe</span></div>
@@ -139,7 +137,7 @@
   <details><summary>Does it actually work?</summary><p id="faqWork">It's about as accurate as the bookmakers, not magic. Every result is in the track record above, including the misses.</p></details>
   <details><summary>Why do I need an account to see predictions?</summary><p>It keeps the picks game fair and lets you use Sixty Forty on your phone and laptop. A free account only needs an email and a password, and you can delete it any time from your account page.</p></details>
   <details><summary>What does lifetime access mean?</summary><p>You pay once and keep every prediction in every sport for as long as Sixty Forty runs, including new sports and seasons we add. There is no subscription and nothing renews.</p></details>
-  <details><summary>Why is it €39.99 now and €64.99 later?</summary><p>The first 500 members pay an early-bird price of €39.99. Once those 500 places are taken, the price goes up to €64.99 for everyone after. The count of places left on this page is live and real.</p></details>
+  <details><summary>Why is it €39.99 now and €64.99 later?</summary><p>The first 500 members pay an early-bird price of €39.99. Once those 500 places are taken, the price goes up to €64.99 for everyone after. The price really does go up when the 500th place is sold: we count completed purchases, less any refunds.</p></details>
   <details><summary>Will it make me money?</summary><p>No one can promise that, and we don't. Sport is random: even a 70% favourite loses about three times in ten, and the bookmakers' margin means most people who bet lose over time. Sixty Forty is for people who enjoy the numbers.</p></details>
   <details><summary>Can I get a refund?</summary><p>Access starts straight away, so when you buy you agree to start now, which ends the usual 14-day cooling-off period for digital content. If something goes wrong with your access, contact us and we'll sort it out.</p></details>
   <details><summary>Can I use it on my phone?</summary><p>Yes. Sign in on any device. On a phone you can also add Sixty Forty to your home screen so it opens like an app.</p></details>
@@ -211,12 +209,12 @@ function renderTop(){
  const o=D.offer,life=D.member&&D.member.lifetime;
  const shut=sessionStorage.getItem('sf-notice')=='x';
  $('notice').hidden=shut||life||!D.payments;
- $('noticeText').innerHTML=o.early?`Early-bird lifetime access: <b>${eur(o.earlyPrice)} once</b> for the first ${num(o.places)} members, then ${eur(o.later)}.<span class="left">${num(o.left)} places left</span> <a href="#pricing">See the deal</a>`:`Lifetime access: <b>${eur(o.price)} once</b>. No subscription. <a href="#pricing">See the deal</a>`;
+ $('noticeText').innerHTML=o.early?`Early-bird lifetime access: <b>${eur(o.earlyPrice)} once</b> for the first ${num(o.places)} members, then ${eur(o.later)}. <a href="#pricing">See the deal</a>`:`Lifetime access: <b>${eur(o.price)} once</b>. No subscription. <a href="#pricing">See the deal</a>`;
  document.body.classList.toggle('signed',signed());
  $('hdrSignin').hidden=signed();$('hdrAcct').hidden=!signed();
  const go=$('hdrGo'),tag=$('hdrTag');
  if(!signed()){go.innerHTML='Get started <span class="ar" aria-hidden="true">→</span>';go.dataset.auth='signup';go.onclick=null;tag.textContent='Free account';tag.hidden=false}
- else if(!full()){go.innerHTML='Get lifetime <span class="ar" aria-hidden="true">→</span>';delete go.dataset.auth;go.onclick=()=>$('pricing').scrollIntoView();tag.textContent=o.early?num(o.left)+' early places left':'Pay once';tag.hidden=!D.payments}
+ else if(!full()){go.innerHTML='Get lifetime <span class="ar" aria-hidden="true">→</span>';delete go.dataset.auth;go.onclick=()=>$('pricing').scrollIntoView();tag.textContent=o.early?'Early-bird price':'Pay once';tag.hidden=!D.payments}
  else{go.innerHTML='Predictions <span class="ar" aria-hidden="true">→</span>';delete go.dataset.auth;go.onclick=()=>$('predictions').scrollIntoView();tag.hidden=true}
  for(const id of ['heroGo','stripGo']){const b=$(id);if(signed()){delete b.dataset.auth;b.innerHTML=(id=='heroGo'?"See this fortnight's predictions":'See the predictions')+' <span class="ar" aria-hidden="true">→</span>';b.onclick=()=>$('predictions').scrollIntoView()}else{b.dataset.auth='signup';b.onclick=null;b.innerHTML=(id=='heroGo'?'Create your free account':'Get started')+' <span class="ar" aria-hidden="true">→</span>'}}
  document.querySelectorAll('.mk').forEach(e=>e.hidden=signed());
@@ -260,7 +258,7 @@ function lockPanel(n,what){
  if(!n){$('locked').innerHTML='';return}
  if(D.tier=='none'){$('locked').innerHTML='';return}
  const o=D.offer;
- $('locked').innerHTML=`<div class="lockstrip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h3>Unlock ${n} more ${what}</h3><p>${D.payments?`Lifetime access: ${eur(o.price)} once${o.early?`, ${num(o.left)} early-bird places left`:''}. No subscription.`:'Lifetime access opens soon.'}</p></div><a class="btn" href="#pricing">Get lifetime</a></div>${ghost(3)}`;
+ $('locked').innerHTML=`<div class="lockstrip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h3>Unlock ${n} more ${what}</h3><p>${D.payments?`Lifetime access: ${eur(o.price)} once${o.early?`, early-bird price for the first ${num(o.places)} members`:''}. No subscription.`:'Lifetime access opens soon.'}</p></div><a class="btn" href="#pricing">Get lifetime</a></div>${ghost(3)}`;
 }
 function gatePanel(n){
  $('list').innerHTML=`<div class="gated">${ghost(6)}<div class="gatecard"><span class="badge">Free account</span><h3>Create your account to see the predictions</h3><p>${n?`${num(n)} predictions are ready for the next fortnight. `:''}It takes a minute and no card is needed.</p><button class="btn" type="button" data-auth="signup">Create free account <span class="ar" aria-hidden="true">→</span></button><div class="alt">Already have one? <button type="button" data-auth="signin">Sign in</button></div></div></div>`;$('locked').innerHTML='';
@@ -346,9 +344,6 @@ function renderOffer(){
  $('offerTag').textContent=o.early?'Early-bird price':'Lifetime price';
  $('offerPrice').textContent=eur(o.price);
  $('offerThen').innerHTML=o.early?`The price goes up to <b>${eur(o.later)}</b> once the first ${num(o.places)} places are taken.`:'';
- $('meterWrap').hidden=!o.early;$('meterBar').style.width=Math.min(100,o.sold/o.places*100)+'%';
- $('meterText').textContent=`${num(o.left)} of ${num(o.places)} early-bird places left`;
- $('placesPill').hidden=!o.early;$('placesPill').textContent=`Early bird: ${num(o.left)} of ${num(o.places)} places left at ${eur(o.earlyPrice)}`;
  $('raceLine').textContent=racing&&racing.connected?'UK and Irish horse racing with a chance for every runner':'UK and Irish horse racing with a chance for every runner, as soon as racecards go live';
  const B=$('buy');
  if(!D.payments){B.innerHTML='<button class="btn wide" type="button" disabled>Opens soon</button><p class="small" style="margin:0">Payments are not switched on yet, so every account sees every prediction for now.</p>';}

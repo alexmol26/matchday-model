@@ -42,7 +42,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 /* announcement bar */
 .notice{background:var(--y);color:#111;font-size:14px;font-weight:600;text-align:center;padding:9px 46px;position:relative}
 .notice b{font-weight:800}.notice a{color:#111}
-.notice .left{display:inline-block;background:#111;color:var(--y);border-radius:999px;padding:1px 10px;margin-left:6px;font-weight:800;font-variant-numeric:tabular-nums}
 .notice button{position:absolute;right:8px;top:50%;translate:0 -50%;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#111;font-size:20px;cursor:pointer}
 
 /* header */
@@ -168,8 +167,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .offer .amt span{font-weight:700;color:var(--mute)}
 .offer .then{font-size:14px;color:var(--mute);margin:0 0 16px}
 .offer .then b{color:var(--ink)}
-.meter{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:4px 0 6px;border:1px solid var(--bd)}
-.meter i{display:block;height:100%;background:#111;border-radius:99px}
 .checks{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mute);margin-top:14px}
 .checks span::before{content:"✓ ";font-weight:800;color:var(--ink)}
 .incl{list-style:none;padding:0;margin:18px 0;display:grid;gap:9px;font-size:15px}

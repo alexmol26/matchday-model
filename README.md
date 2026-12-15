@@ -30,7 +30,7 @@ Track records are walk-forward: each week the model is refitted on earlier games
 - Free account (email and password, or Google): next 5 Premier League games and next 2 games in each other sport, with win chance and predicted score, plus the picks game.
 - Lifetime access (one payment, no subscription): every game in every sport, with expected goals, goal markets, margins, totals and horse racing.
 
-Early bird: the first 500 buyers pay EUR 39.99, then the price moves to EUR 64.99 by itself. The count is real (one record per paid checkout, minus refunds) and the site shows the places left. Gating happens on the server (`netlify/lib/gate.mjs`). Until `STRIPE_SECRET_KEY` is set, any signed-in account sees everything and the buy button says lifetime access opens soon.
+Early bird: the first 500 buyers pay EUR 39.99, then the price moves to EUR 64.99 by itself. The count is real (one record per paid checkout, minus refunds) and is kept private: the site and its API show the prices, never how many have sold. Gating happens on the server (`netlify/lib/gate.mjs`). Until `STRIPE_SECRET_KEY` is set, any signed-in account sees everything and the buy button says lifetime access opens soon.
 
 Environment variables (Netlify > Project configuration > Environment variables):
 
