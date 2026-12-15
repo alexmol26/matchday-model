@@ -41,7 +41,17 @@ export function predict(M, h, a, n = 0, drawWidth = 0) {
   return { pH, pD, pA, sh, sa, margin: mar, total: sh + sa };
 }
 
+// Mix the model's win chance with the bookmakers' (log-odds average, weight w on the market),
+// then move the predicted score so it agrees with the mixed chance (same total, new margin).
+export function blend(p, M, oH, oA, w = 0) {
+  if (!w || !(oH > 1 && oA > 1) || p.pD) return p; const s = 1 / oH + 1 / oA, mk = 1 / oH / s;
+  const c = (q) => Math.min(Math.max(q, 1e-4), 1 - 1e-4), lo = (q) => Math.log(c(q) / (1 - c(q)));
+  const pH = 1 / (1 + Math.exp(-((1 - w) * lo(p.pH) + w * lo(mk)))); const margin = M.sigma * invPhi(pH);
+  return { ...p, pH, pA: 1 - pH, margin, sh: (p.total + margin) / 2, sa: (p.total - margin) / 2, mb: true };
+}
+
 export function backtest(games, from, to, opt, drawWidth = 0) {
-  const out = []; for (let cut = from; cut < to; cut += 7 * DAY) { const M = fit(games, cut, opt); if (M.n < 20) continue; for (const x of games) if (x.hs != null && x.t >= cut && x.t < cut + 7 * DAY && x.t < to) out.push({ m: x, p: predict(M, x.h, x.a, x.n, drawWidth) }); }
+  const w = opt && opt.w || 0;
+  const out = []; for (let cut = from; cut < to; cut += 7 * DAY) { const M = fit(games, cut, opt); if (M.n < 20) continue; for (const x of games) if (x.hs != null && x.t >= cut && x.t < cut + 7 * DAY && x.t < to) out.push({ m: x, p: blend(predict(M, x.h, x.a, x.n, drawWidth), M, x.oH, x.oA, w) }); }
   return out;
 }

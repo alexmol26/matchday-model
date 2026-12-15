@@ -69,7 +69,7 @@ export async function loadFixtures(now, games) {
   const teamsBy = {}; for (const g of games) { if (g.t < now - 300 * DAY) continue; (teamsBy[g.lg] ??= new Set()).add(g.h).add(g.a); }
   const fx = new Map(); const add = (lg, date, time, h, a, src, odds) => { if (!h || !a || h === a) return; const k = `${lg}|${date}|${h}|${a}`; const old = fx.get(k); if (old) { if (odds && !old.odds) old.odds = odds; return; } fx.set(k, { lg, date, time, h, a, src, odds: odds || null }); };
   // 1) football-data fixtures.csv (comes with odds, published midweek)
-  try { for (const g of parseCSV(await get('https://www.football-data.co.uk/fixtures.csv'))) { if (!teamsBy[g.lg]) continue; const d = iso(g.t); if (d >= from && d <= to) add(g.lg, d, g.time, g.h, g.a, 'fd', g.oH ? [g.oH, g.oD, g.oA] : null); } } catch (e) {}
+  try { for (const g of parseCSV(await get('https://www.football-data.co.uk/fixtures.csv'))) { if (!teamsBy[g.lg]) continue; const d = iso(g.t); if (d >= from && d <= to) add(g.lg, d, g.time, g.h, g.a, 'fd', g.oH ? [g.oH, g.oD, g.oA, g.oO, g.oU] : null); } } catch (e) {}
   // 2) openfootball schedules
   await pool(LEAGUES.filter((l) => l.of && teamsBy[l.code]), 4, async (l) => {
     const j = await get(`https://raw.githubusercontent.com/openfootball/football.json/master/${ofSeason(now)}/${l.of}.json`, { type: 'json' });

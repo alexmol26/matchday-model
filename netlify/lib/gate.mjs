@@ -6,7 +6,7 @@ export const FREE_LEAGUES = ['E0'];
 export const FREE_FOOTBALL = 5;
 export const FREE_PER_SPORT = 2;
 export const TIERS = ['free', 'plus', 'premium'];
-const lite = ({ date, time, h, a, p, mk, new: nw, round, score, sp, why }) => ({ date, time, h, a, p, mk, new: nw, round, score, sp, why, lite: true });
+const lite = ({ date, time, h, a, p, mk, mb, new: nw, round, score, sp, why }) => ({ date, time, h, a, p, mk, mb, new: nw, round, score, sp, why, lite: true });
 const key = (f) => f.date + (f.time || '');
 
 export function gate(sections, tier = 'free') {

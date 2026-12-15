@@ -1,4 +1,4 @@
-import { fit, predict, backtest, marketXG, implied, DAY } from './football.mjs';
+import { fit, predict, backtest, marketXG, implied, blend, DAY } from './football.mjs';
 import { LEAGUES } from './football-source.mjs';
 import { r3, iso, scorecard, calibration } from './util.mjs';
 
@@ -27,8 +27,8 @@ export function buildFootball(games, fixtures, now, cache, budgetMs = 15000) {
     const M = fit(ms, now);
     const past = ms.filter((g) => g.t < now); const tc = {}; for (const g of past) { tc[g.h] = (tc[g.h] || 0) + 1; tc[g.a] = (tc[g.a] || 0) + 1; }
     const why = { n: past.length, odds: past.filter((g) => g.oH > 1).length, from: past.length ? iso(past[0].t) : null };
-    const fx = fixtures.filter((f) => f.lg === L.code).map((f) => { const p = predict(M, f.h, f.a); const mk = f.odds ? implied(...f.odds) : null;
-      return { date: f.date, time: f.time, h: show(f.h), a: show(f.a), p: [r3(p.pH), r3(p.pD), r3(p.pA)], xg: [Math.round(p.xh * 100) / 100, Math.round(p.xa * 100) / 100], o25: r3(p.o25), btts: r3(p.btts), score: p.score, sp: r3(p.sp), why: [tc[f.h] || 0, tc[f.a] || 0], mk: mk && mk.map(r3), new: !M.A[f.h] || !M.A[f.a] }; });
+    const fx = fixtures.filter((f) => f.lg === L.code).map((f) => { const o = f.odds || []; const mk = f.odds ? implied(o[0], o[1], o[2]) : null; const p = blend(predict(M, f.h, f.a), mk ? marketXG({ oH: o[0], oD: o[1], oA: o[2], oO: o[3], oU: o[4] }) : null);
+      return { date: f.date, time: f.time, h: show(f.h), a: show(f.a), p: [r3(p.pH), r3(p.pD), r3(p.pA)], xg: [Math.round(p.xh * 100) / 100, Math.round(p.xa * 100) / 100], o25: r3(p.o25), btts: r3(p.btts), score: p.score, sp: r3(p.sp), why: [tc[f.h] || 0, tc[f.a] || 0], mk: mk && mk.map(r3), mb: !!p.mb, new: !M.A[f.h] || !M.A[f.a] }; });
     leagues.push({ code: L.code, name: L.name, country: L.country, track: sc, bins: calibration(rows), rows: rows.map((r) => ({ p: r.p, o: r.o, mk: r.mk, odds: r.odds })), recent, fixtures: fx, why, dataTo: ms.length ? iso(ms[ms.length - 1].t) : null });
   }
   // combined football scorecard
