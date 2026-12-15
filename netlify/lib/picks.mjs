@@ -2,14 +2,12 @@
 // Reward = 10 / chance of that result (bookmaker odds when we have them, otherwise the model),
 // so a 70% favourite pays 14 and a 10% outsider pays 100. On average every pick is worth about
 // 10 tokens whatever you choose, so 500 tokens for a Premium prediction takes around 50 picks.
-import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
-import { sign, verify, readCookie } from './auth.mjs';
+import { current } from './users.mjs';
 export const UNLOCK_COST = 500;
 export const DAILY_PICKS = 5;
 export const BASE = 10;
 export const MIN_REWARD = 11, MAX_REWARD = 200;
-export const PCOOKIE = 'sf_player';
 const DAY = 864e5;
 export const pstore = () => getStore({ name: 'picks', consistency: 'strong' });
 export const reward = (p) => Math.max(MIN_REWARD, Math.min(MAX_REWARD, Math.round(BASE / Math.max(p, 0.01))));
@@ -17,9 +15,8 @@ export const dublinDay = (t = Date.now()) => new Date(t).toLocaleDateString('en-
 export const kickoff = (f) => Date.parse(f.date + 'T' + (f.time || '12:00') + ':00Z');
 export const fid = (sport, code, f) => [sport, code, f.date, f.h, f.a].join('|');
 
-export function playerId(req) { const t = verify(readCookie(req, PCOOKIE)); return t && t.i ? t.i : null; }
-export const playerCookie = (id) => `${PCOOKIE}=${sign({ i: id, x: Date.now() + 730 * DAY })}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${730 * 86400}`;
-export const newId = () => crypto.randomBytes(12).toString('base64url');
+// Players are accounts: you need a free account to play, so tokens can't be farmed with fresh browsers.
+export async function playerId(req) { const u = await current(req); return u ? u.id : null; }
 export const blank = (id) => ({ id, created: Date.now(), tokens: 0, picks: [], unlocks: [] });
 
 // Every upcoming game players can pick (not started, within 7 days).

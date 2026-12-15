@@ -4,7 +4,7 @@ import { json } from '../lib/auth.mjs';
 import { pstore, playerId, findFixture, kickoff, UNLOCK_COST } from '../lib/picks.mjs';
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
-  const id = playerId(req); if (!id) return json({ error: 'Make some picks first to earn tokens.' }, 401);
+  const id = await playerId(req); if (!id) return json({ error: 'Create a free account to play.', signin: true }, 401);
   const st = pstore(); const player = await st.get('p/' + id, { type: 'json' });
   if (!player) return json({ error: 'Make some picks first to earn tokens.' }, 401);
   let b; try { b = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }

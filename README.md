@@ -1,6 +1,6 @@
 # Sixty Forty
 
-Sports predictions with an honest track record, with free and Premium plans: football (18 European leagues), NFL, NBA, NHL, rugby union and UK & Irish horse racing. 18+.
+Sports predictions with an honest track record, behind a free account, with one-time lifetime access for everything: football (18 European leagues), NFL, NBA, NHL, rugby union and UK & Irish horse racing. 18+.
 
 ## How it runs (Netlify, free plan)
 
@@ -24,25 +24,27 @@ Track records are walk-forward: each week the model is refitted on earlier games
 
 `node tools/snapshot.mjs <football csv files> --nfl games.csv --espn espn.txt --fixtures fixtures.json --now YYYY-MM-DD`
 
-## Memberships (Stripe): Free, Plus and Premium
+## Accounts and lifetime access (Stripe, one payment)
 
-- Free: next 5 Premier League games and next 2 games in each other sport, every track record.
-- Plus (EUR 2.99/month): every game in every football league and every NFL, NBA, NHL and rugby game, with win chances, predicted score and "how we got this".
-- Premium (EUR 4.99/month): everything, plus expected goals, over 2.5, both teams to score, margins, totals and horse racing.
+- Signed out: nothing but the track record, the results carousel and the number of games waiting. No predictions are sent to the browser.
+- Free account (email and password, or Google): next 5 Premier League games and next 2 games in each other sport, with win chance and predicted score, plus the picks game.
+- Lifetime access (one payment, no subscription): every game in every sport, with expected goals, goal markets, margins, totals and horse racing.
 
-Gating happens on the server (`netlify/lib/gate.mjs`), so locked predictions never reach the browser. Until `STRIPE_SECRET_KEY` is set, everything is open and the Join button says "Memberships open soon".
+Early bird: the first 500 buyers pay EUR 39.99, then the price moves to EUR 64.99 by itself. The count is real (one record per paid checkout, minus refunds) and the site shows the places left. Gating happens on the server (`netlify/lib/gate.mjs`). Until `STRIPE_SECRET_KEY` is set, any signed-in account sees everything and the buy button says lifetime access opens soon.
 
 Environment variables (Netlify > Project configuration > Environment variables):
 
-- `STRIPE_SECRET_KEY` (required for payments). Use a Stripe account separate from any other business. Products and monthly prices are created automatically on first sign-up (lookup keys `matchday-plus-monthly`, `matchday-premium-monthly`).
-- `PLUS_PRICE_CENTS` / `PREMIUM_PRICE_CENTS` (optional, defaults 299 / 499). Only used when a price is first created; to change a live price, set `STRIPE_PLUS_PRICE_ID` / `STRIPE_PRICE_ID` to a new Stripe price.
-- `SESSION_SECRET` (optional, recommended): a long random string that signs the sign-in cookie.
-- `RESEND_API_KEY` and `MAIL_FROM` (optional): "email me a sign-in link" for members on a new device.
+- `STRIPE_SECRET_KEY` (required for payments). Use a Stripe account separate from any other business, and check with Stripe that this use is allowed. No products need creating: each checkout sends its own one-time price.
+- `STRIPE_WEBHOOK_SECRET` (strongly recommended). In Stripe > Developers > Webhooks add the endpoint `https://<your site>/api/stripe-webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded` and `charge.dispute.created`, then copy its signing secret here. It grants access even if the buyer closes the tab, and removes access after a full refund or a dispute.
+- `EARLY_BIRD_PLACES`, `EARLY_PRICE_CENTS`, `LATER_PRICE_CENTS` (optional, defaults 500 / 3999 / 6499).
+- `SESSION_SECRET` (optional): a long random string that signs the sign-in cookie. Without it a random key is made and kept in the `users` Blobs store.
+- `RESEND_API_KEY` and `MAIL_FROM` (optional): "forgot password" emails. Without them the reset link is hidden.
+- `GOOGLE_CLIENT_ID` (optional): shows "Continue with Google". Create a Web client in Google Cloud and add your site address as an authorised JavaScript origin.
 
-In Stripe, turn on the customer portal (Settings > Billing > Customer portal) so members can cancel and update cards from "Manage billing".
+Accounts live in the Netlify Blobs store `users` (scrypt password hashes, nothing in plain text). Limits: 5 sign-ups per connection per day, 40 sign-in tries per hour, and an account locks for 15 minutes after 10 wrong passwords. Changing or resetting a password signs out every other device.
 
-Functions: `subscribe` (Stripe Checkout for either plan), `welcome` (confirms payment, sets the cookie), `upgrade` (Plus to Premium with proration), `me`, `portal`, `login`, `logout`. Plans are re-checked with Stripe every 6 hours, so a cancelled plan locks again on its own.
+Functions: `signup`, `signin`, `logout`, `me`, `account` (change password, delete account), `reset`, `google`, `buy` (Stripe Checkout, one-time), `welcome` (confirms the payment and grants access), `stripe-webhook`.
 
 ## Free picks game
 
-`/api/picks` (GET games and your picks, POST a pick) and `/api/unlock` (spend tokens). Players are anonymous: a signed cookie per device, records in the Netlify Blobs store `picks`. A right pick earns `10 / chance` tokens (bookmaker odds when available, otherwise the model), between 11 and 200. 5 picks a day, 500 tokens unlocks one game's full Premium prediction. New players are limited to 3 per connection per day. `settle-picks` runs every 3 hours and pays out from the latest results; unsettled picks are voided after 6 days. Settings are at the top of `netlify/lib/picks.mjs`.
+`/api/picks` (GET games and your picks, POST a pick) and `/api/unlock` (spend tokens). Players need a free account; records are kept per account in the Netlify Blobs store `picks`. A right pick earns `10 / chance` tokens (bookmaker odds when available, otherwise the model), between 11 and 200. 5 picks a day, 500 tokens unlocks one game's full prediction. `settle-picks` runs every 3 hours and pays out from the latest results; unsettled picks are voided after 6 days. Settings are at the top of `netlify/lib/picks.mjs`.
