@@ -21,9 +21,9 @@ export default async (req) => {
       const link = `${site}/api/login?t=${encodeURIComponent(sign({ t: 'login', c: cust, e: email, x: Date.now() + 30 * 60e3 }))}`;
       const r = await fetch('https://api.resend.com/emails', {
         method: 'POST', headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: env('MAIL_FROM'), to: email, subject: 'Your Matchday Model sign-in link',
-          text: `Open this link within 30 minutes to unlock your membership on this device:\n\n${link}\n\nIf you didn't ask for this, you can ignore this email.\n\nMatchday Model. 18+ only. gamblingcare.ie`,
-          html: `<p>Open this link within 30 minutes to unlock your membership on this device:</p><p><a href="${link}">Sign in to Matchday Model</a></p><p>If you didn't ask for this, you can ignore this email.</p><p style="color:#666">Matchday Model. 18+ only. <a href="https://gamblingcare.ie">gamblingcare.ie</a></p>` }),
+        body: JSON.stringify({ from: env('MAIL_FROM'), to: email, subject: 'Your Sixty Forty sign-in link',
+          text: `Open this link within 30 minutes to unlock your membership on this device:\n\n${link}\n\nIf you didn't ask for this, you can ignore this email.\n\nSixty Forty. 18+ only. gamblingcare.ie`,
+          html: `<p>Open this link within 30 minutes to unlock your membership on this device:</p><p><a href="${link}">Sign in to Sixty Forty</a></p><p>If you didn't ask for this, you can ignore this email.</p><p style="color:#666">Sixty Forty. 18+ only. <a href="https://gamblingcare.ie">gamblingcare.ie</a></p>` }),
       });
       if (!r.ok) console.error('login mail', r.status, await r.text());
     }

@@ -1,4 +1,4 @@
-# Matchday Model
+# Sixty Forty
 
 Sports predictions with an honest track record, with free and Premium plans: football (18 European leagues), NFL, NBA, NHL, rugby union and UK & Irish horse racing. 18+.
 

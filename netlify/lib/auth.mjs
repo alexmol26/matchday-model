@@ -9,8 +9,8 @@ import crypto from 'node:crypto';
 const env = (k) => (globalThis.Netlify?.env?.get?.(k)) ?? process.env[k];
 export const COOKIE = 'mm_member';
 export const PLANS = {
-  plus: { lookup: 'matchday-plus-monthly', name: 'Matchday Model Plus', env: 'STRIPE_PLUS_PRICE_ID', cents: 'PLUS_PRICE_CENTS', def: 299, desc: 'Every game in every football league, NFL, NBA, NHL and rugby, with win chances and predicted scores. Cancel any time.' },
-  premium: { lookup: 'matchday-premium-monthly', name: 'Matchday Model Premium', env: 'STRIPE_PRICE_ID', cents: 'PREMIUM_PRICE_CENTS', def: 499, desc: 'Everything in Plus, plus expected goals, goal markets, margins and UK and Irish horse racing. Cancel any time.' },
+  plus: { lookup: 'matchday-plus-monthly', name: 'Sixty Forty Plus', env: 'STRIPE_PLUS_PRICE_ID', cents: 'PLUS_PRICE_CENTS', def: 299, desc: 'Every game in every football league, NFL, NBA, NHL and rugby, with win chances and predicted scores. Cancel any time.' },
+  premium: { lookup: 'matchday-premium-monthly', name: 'Sixty Forty Premium', env: 'STRIPE_PRICE_ID', cents: 'PREMIUM_PRICE_CENTS', def: 499, desc: 'Everything in Plus, plus expected goals, goal markets, margins and UK and Irish horse racing. Cancel any time.' },
 };
 const RANK = { free: 0, plus: 1, premium: 2 };
 export const better = (a, b) => (RANK[a || 'free'] >= RANK[b || 'free'] ? a || 'free' : b);
