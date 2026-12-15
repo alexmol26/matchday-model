@@ -1,11 +1,11 @@
-// Builds public/snapshot.json from local data files (used as a fallback before the first scheduled refresh).
+// Builds netlify/lib/snapshot.json from local data files (used as a fallback before the first scheduled refresh).
 // Usage: node tools/snapshot.mjs <football csv files...> --nfl <games.csv> --now 2026-12-15
 import fs from 'fs';
 import { parseCSV } from '../netlify/lib/football-source.mjs';
 import { buildFootball } from '../netlify/lib/football-build.mjs';
 import { buildMargin, section, SETTINGS } from '../netlify/lib/margin-build.mjs';
 const args = process.argv.slice(2); const get = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
-const now = Date.parse((get('--now') || new Date().toISOString().slice(0, 10)) + 'T00:00:00Z'); const nfl = get('--nfl'); const fx = get('--fixtures'); const espn = get('--espn'); const racing = get('--racing'); const out = get('--out') || 'public/snapshot.json';
+const now = Date.parse((get('--now') || new Date().toISOString().slice(0, 10)) + 'T00:00:00Z'); const nfl = get('--nfl'); const fx = get('--fixtures'); const espn = get('--espn'); const racing = get('--racing'); const out = get('--out') || 'netlify/lib/snapshot.json';
 const H = 'Div,Date,HomeTeam,AwayTeam,FTHG,FTAG,AvgH,AvgD,AvgA,Avg>2.5,Avg<2.5,P>2.5,P<2.5\n';
 const games = args.flatMap((f) => parseCSV(H + fs.readFileSync(f, 'utf8'))).filter((g) => g.hg != null);
 const cache = JSON.parse(fs.readFileSync('netlify/lib/mx-seed.json', 'utf8'));

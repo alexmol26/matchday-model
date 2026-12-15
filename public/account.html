@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your account</title>
+<meta name="claude:search" content="Account page for Matchday Model Premium members: shows whether Premium is active, opens Stripe billing to update a card or cancel, signs out, and sends an email sign-in link for a new device.">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b3b2a" stroke="#ffffff33"/><rect x="12" y="34" width="10" height="18" rx="2" fill="#12a36a"/><rect x="27" y="24" width="10" height="28" rx="2" fill="#f3f8f4"/><rect x="42" y="14" width="10" height="38" rx="2" fill="#d4f25a"/></svg>Matchday Model</a>
+ <nav aria-label="Main"><a href="/#predictions">Predictions</a><a href="/#record">Track record</a><a href="/#pricing">Premium</a><a href="/account.html">Account</a><span class="age" title="Adults only">18+</span></nav>
+</div></header>
+<main class="band"><div class="page">
+ <h1>Your account</h1>
+ <div id="banner"></div>
+ <div class="panel" id="state"><p class="sub">Checking your membership…</p></div>
+ <div class="panel" id="signin" hidden>
+  <h2 style="margin-top:0">Sign in on this device</h2>
+  <p class="sub">Enter the email you joined Premium with and we'll send you a sign-in link. It works for 30 minutes.</p>
+  <form class="join" id="lf" novalidate>
+   <label class="f" for="lEmail">Email<input type="email" id="lEmail" autocomplete="email" required placeholder="you@example.com"></label>
+   <button class="btn dark" id="lGo" type="submit">Email me a sign-in link</button>
+   <div class="msg" id="lMsg" role="status" aria-live="polite"></div>
+  </form>
+ </div>
+ <p class="small" style="margin-top:28px">18+ only. Predictions are statistics for interest, not guaranteed wins. Need help with gambling? <a href="https://gamblingcare.ie/get-help/">gamblingcare.ie</a> or freephone 1800 459 459.</p>
+</div></main>
+<footer class="band"><div class="wrap">
+ <div><a class="brand" href="/" style="margin:0 0 10px">Matchday Model</a><p>An independent sports statistics site. Not a bookmaker, takes no bets and has no betting partners. 18+ only.</p></div>
+ <div><h3>Site</h3><a href="/#predictions">Predictions</a><a href="/#record">Track record</a><a href="/#pricing">Premium</a><a href="/account.html">Your account</a></div>
+ <div><h3>Policies</h3><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/#safe">Safer gambling</a><a href="https://gamblingcare.ie/get-help/">Get help</a></div>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=new URLSearchParams(location.search);
+const notes={welcome:'Welcome to Premium. Every prediction is now unlocked on this device.',signedin:'You are signed in on this device.'};
+const errs={expired:'That sign-in link has expired or was already used. Ask for a new one below.',pending:'Your payment is still being confirmed. Refresh this page in a minute.',error:'We could not confirm your payment just now. If you were charged, refresh this page in a minute or contact us.'};
+const b=q.get('welcome')?notes.welcome:q.get('signedin')?notes.signedin:errs[q.get('link')]||errs[q.get('pay')];
+if(b)$('banner').innerHTML='<div class="note" style="border-color:'+(q.get('welcome')||q.get('signedin')?'var(--good)':'var(--bad)')+'">'+esc(b)+'</div>';
+async function post(u,body){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});return r.json()}
+async function show(){
+ let me;try{me=await (await fetch('/api/me',{cache:'no-store'})).json()}catch(_){$('state').innerHTML='<p>Could not reach the server. Please try again.</p>';return}
+ const price='€'+(me.price/100).toFixed(2)+' a month';
+ if(!me.payments){$('state').innerHTML='<h2 style="margin-top:0">Premium opens soon</h2><p class="sub">Every prediction is free for everyone until then.</p><a class="btn dark" href="/#predictions">See predictions</a>';return}
+ if(me.signedIn){
+  $('state').innerHTML='<div class="status"><h2 style="margin:0">'+(me.premium?'Premium is active':'No active Premium plan')+'</h2>'+(me.premium?'<span class="tag">Premium</span>':'')+'</div><p class="sub">Signed in as '+esc(me.email)+'.'+(me.premium?' Update your card, see receipts or cancel on the billing page.':' Your plan has ended or a payment failed. You can restart it on the billing page or join again.')+'</p><div class="cta"><button class="btn dark" id="bill" type="button">Manage billing</button><a class="btn ghost" href="/#predictions">Go to predictions</a><button class="btn ghost" id="out" type="button">Sign out</button></div><div class="msg" id="sMsg" role="status" aria-live="polite"></div>';
+  $('bill').onclick=async()=>{$('sMsg').textContent='Opening billing…';try{const j=await post('/api/portal');if(j.url)location.href=j.url;else{$('sMsg').className='msg err';$('sMsg').textContent=j.error}}catch(_){$('sMsg').className='msg err';$('sMsg').textContent='Could not open billing. Please try again.'}};
+  $('out').onclick=async()=>{await post('/api/logout');location.href='/account.html'};
+  return;
+ }
+ $('state').innerHTML='<h2 style="margin-top:0">Not signed in</h2><p class="sub">Premium is '+esc(price)+' and unlocks every prediction in every sport. Cancel any time.</p><a class="btn dark" href="/#pricing">Join Premium</a>';
+ $('signin').hidden=false;
+ if(!me.emailSignIn){$('lf').innerHTML='<p class="sub">Email sign-in is not switched on yet. Open the site on the device you joined with, or contact us and we will help.</p>'}
+}
+$('lf').addEventListener('submit',async e=>{e.preventDefault();const m=$('lMsg');const email=$('lEmail').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.className='msg err';m.textContent='Please enter a valid email address.';return}
+ $('lGo').disabled=true;m.className='msg';m.textContent='Sending…';
+ try{const j=await post('/api/login',{email});if(j.ok){m.textContent='If that email has Premium, a sign-in link is on its way. Check your inbox and spam folder.'}else{m.className='msg err';m.textContent=j.error||'Something went wrong.'}}catch(_){m.className='msg err';m.textContent='Could not send just now. Please try again.'}
+ $('lGo').disabled=false});
+show();
+}
+</script></body></html>
