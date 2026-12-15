@@ -1,10 +1,10 @@
 // What free visitors see. Premium members get everything.
-// Free: every track record and past result, the Premier League (win chances only)
+// Free: every track record and past result, the Premier League (win chances and likely score)
 // and the next two games in each other sport. Racing cards are Premium only.
 export const FREE_LEAGUES = ['E0'];
 export const FREE_PER_SPORT = 2;
-const liteFootball = ({ date, time, h, a, p, mk, new: nw, round }) => ({ date, time, h, a, p, mk, new: nw, round, lite: true });
-const liteMargin = ({ date, time, h, a, p, mk, new: nw, round }) => ({ date, time, h, a, p, mk, new: nw, round, lite: true });
+const liteFootball = ({ date, time, h, a, p, mk, new: nw, round, score, sp, why }) => ({ date, time, h, a, p, mk, new: nw, round, score, sp, why, lite: true });
+const liteMargin = ({ date, time, h, a, p, mk, new: nw, round, score, why }) => ({ date, time, h, a, p, mk, new: nw, round, score, why, lite: true });
 const key = (f) => f.date + (f.time || '');
 
 export function gate(sections) {

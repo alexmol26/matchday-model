@@ -17,7 +17,7 @@ export function grid(lh, la, rho = OPT.rho, N = 10) {
     if (i + j > 2) o25 += p; if (i > 0 && j > 0) btts += p; if (p > best[2]) best = [i, j, p];
   }
   const s = pH + pD + pA;
-  return { pH: pH / s, pD: pD / s, pA: pA / s, o25: o25 / s, btts: btts / s, score: [best[0], best[1]] };
+  return { pH: pH / s, pD: pD / s, pA: pA / s, o25: o25 / s, btts: btts / s, score: [best[0], best[1]], sp: best[2] / s };
 }
 
 export const implied = (a, b, c) => { if (!(a > 1 && b > 1 && c > 1)) return null; const s = 1 / a + 1 / b + 1 / c; return [1 / a / s, 1 / b / s, 1 / c / s]; };

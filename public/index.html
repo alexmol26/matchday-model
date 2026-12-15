@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matchday Model</title>
-<meta name="claude:search" content="A sports predictions website with win chances from statistical models for European football leagues, the NFL, NBA, NHL, rugby union and UK and Irish horse racing, with a free tier and a monthly Premium subscription, installable as a home-screen app on phones. Each sport shows an honest track record against bookmaker odds, plus an 18+ safer gambling section. Clean, official sports-data look with a deep pitch-green header, white pages and a chalk-lime accent.">
+<meta name="claude:search" content="A sports predictions website with win chances from statistical models for European football leagues, the NFL, NBA, NHL, rugby union and UK and Irish horse racing, with a free tier and a monthly Premium subscription, installable as a home-screen app on phones. Every prediction has a predicted score and a "how we got this" bubble with the real data behind it. Each sport shows an honest track record against bookmaker odds, plus an 18+ safer gambling section. Clean, official sports-data look with a deep pitch-green header, white pages and a chalk-lime accent.">
 <meta name="description" content="Sports predictions with an honest track record: football, NFL, NBA, NHL, rugby and horse racing. Free and Premium. 18+.">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#072a1e"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Matchday"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -62,13 +62,13 @@
   <div class="plan">
    <h3>Free</h3>
    <div class="amt">€0</div>
-   <ul><li>Premier League win chances</li><li>The next two games in the NFL, NBA, NHL and rugby</li><li>Full track record and latest results for every sport</li></ul>
+   <ul><li>Premier League win chances and predicted scores</li><li>The next two games in the NFL, NBA, NHL and rugby, with predicted scores</li><li>Full track record and latest results for every sport</li></ul>
    <a class="btn ghost" href="#predictions">Browse free predictions</a>
   </div>
   <div class="plan pro" id="proPlan">
    <h3>Premium <span class="tag">Most complete</span></h3>
    <div class="amt" id="priceAmt">€4.99 <small>a month</small></div>
-   <ul><li>All 18 football leagues, from the Premier League to the Super League in Greece</li><li>Expected goals, likely score, over 2.5 goals and both teams to score</li><li>Every NFL, NBA, NHL and rugby game, with predicted scores and margins</li><li>UK and Irish horse racing cards with a win chance for every runner</li><li>Cancel any time from your account page</li></ul>
+   <ul><li>All 18 football leagues, from the Premier League to the Super League in Greece</li><li>Expected goals, over 2.5 goals and both teams to score</li><li>Every NFL, NBA, NHL and rugby game, with predicted scores, margins and totals</li><li>UK and Irish horse racing cards with a win chance for every runner</li><li>Cancel any time from your account page</li></ul>
    <form class="join" id="join" novalidate>
     <label class="f" for="jEmail">Email for your receipts and sign-in<input type="email" id="jEmail" autocomplete="email" required placeholder="you@example.com"></label>
     <label class="ck" for="jAdult"><input type="checkbox" id="jAdult"><span>I am 18 or over.</span></label>
@@ -144,7 +144,7 @@ function renderList(){
  const L=comps();if(comp!='all'&&!L.some(l=>l.code==comp))comp='all';
  $('chips').innerHTML=L.length>1?[['all','All',0]].concat(L.map(l=>[l.code,l.name,!l.fixtures.length&&l.locked])).map(([k,n,lk])=>`<button id="c-${esc(k)}" data-c="${esc(k)}" aria-pressed="${k==comp}">${esc(n)}${lk?`<span class="lk" aria-label="Premium">${LOCK}</span>`:''}</button>`).join(''):'';
  const sel=L.filter(l=>comp=='all'||l.code==comp);
- const ms=sel.flatMap(l=>l.fixtures.map(f=>({...f,lg:l.name,ld:localDate(f.date,f.time)}))).sort((a,b)=>(a.ld+(a.time||'')).localeCompare(b.ld+(b.time||'')));
+ const ms=sel.flatMap(l=>l.fixtures.map(f=>({...f,lg:l.name,lw:l.why,lt:l.track,ld:localDate(f.date,f.time)}))).sort((a,b)=>(a.ld+(a.time||'')).localeCompare(b.ld+(b.time||'')));
  const nLocked=sel.reduce((a,l)=>a+(l.locked||0),0);
  $('secTitle').textContent='Upcoming '+(sport=='football'?'football':sname());
  const loading=s.loading?` Still loading earlier results (${s.loading} days to go), so ratings will sharpen over the next day.`:'';
@@ -153,14 +153,30 @@ function renderList(){
  $('list').innerHTML=days.map(d=>`<div class="day">${esc(dLong(d))}</div><div class="grid">${ms.filter(m=>m.ld==d).map(m=>card(m,two)).join('')}</div>`).join('')||(nLocked?'':'<div class="empty">No games in the next two weeks for this choice. Some competitions are on a break.</div>');
  lockPanel(nLocked,sport=='football'?'football predictions':sname()+' predictions');
 }
+const num=n=>Number(n).toLocaleString('en-IE');
+const dMon=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const POOL={rugby:'URC, Premiership, Top 14 and Champions Cup'};
+function why(m,two){
+ const W=m.why,L=m.lw,T=m.lt,out=[];
+ const comp=POOL[sport]?'rugby union ('+POOL[sport]+')':m.lg;
+ if(W&&L&&L.from)out.push(`<li><b>${esc(m.h)}</b>: ${num(W[0])} games and <b>${esc(m.a)}</b>: ${num(W[1])} games, out of ${num(L.n)} ${esc(comp)} results since ${esc(dMon(L.from))}.</li>`);
+ if(two)out.push(`<li>Each team gets an attack and defence rating from points scored and conceded. Recent games count more and home advantage is included.</li><li>That gives a predicted score of ${m.score[0]}-${m.score[1]}. How much ${esc(sport=='rugby'?'rugby':m.lg)} results usually vary around a prediction turns it into ${pc(m.p[0])} v ${pc(m.p[2])}.</li>`);
+ else{out.push(`<li>Each team gets an attack and defence rating from goals${L&&L.odds?` and the bookmaker prices for ${L.odds==L.n?'all':num(L.odds)} of those games`:''}. Recent games count more.</li>`);
+  out.push(`<li>${m.xg?`Expected goals ${m.xg[0].toFixed(2)} v ${m.xg[1].toFixed(2)} give`:'The ratings give'} the chance of every scoreline, which adds up to ${pc(m.p[0])} home, ${pc(m.p[1])} draw, ${pc(m.p[2])} away.</li>`);
+  if(m.sp!=null)out.push(`<li>${m.score[0]}-${m.score[1]} is the single most likely score, but only a ${pc(m.sp)} chance, so treat it as a guide.</li>`)}
+ if(T&&T.n)out.push(`<li>Track record: the model's favourite won ${pc(T.hit)} of ${num(T.n)} ${esc(comp)} games tested this season${T.mhit!=null?` (bookmakers ${pc(T.mhit)})`:''}.</li>`);
+ out.push(`<li>Not included: injuries, team news or weather${L&&L.odds?", unless the bookmakers' prices already reflect them":''}.</li>`);
+ return `<div class="bub" hidden><b>How we got this</b><ul>${out.join('')}</ul></div>`;
+}
 function card(m,two){
  const k=kick(m.date,m.time);
  const mk=m.mk?`<div class="pk">Bookmakers: ${two?`${pc(m.mk[0])} / ${pc(m.mk[2])}`:`${pc(m.mk[0])} / ${pc(m.mk[1])} / ${pc(m.mk[2])}`}</div>`:'';
+ const ps=m.score?`<div class="ps"><span>Predicted score</span><b>${esc(m.h)} ${m.score[0]} – ${m.score[1]} ${esc(m.a)}</b></div>`:'';
  let dl;
- if(m.lite)dl=`<div class="more">${LOCK}<span>${two?'Predicted score and margin':'Expected goals, likely score, over 2.5 and both teams to score'} in <a href="#pricing">Premium</a></span></div>`;
- else dl='<dl>'+(two?`<div><dt>Predicted score</dt><dd>${m.score[0]}-${m.score[1]}</dd></div><div><dt>Margin</dt><dd>${m.margin>0?'+':''}${m.margin}</dd></div><div><dt>Total points</dt><dd>${m.total}</dd></div><div><dt>Start</dt><dd>${esc(k||'TBC')}</dd></div>`
-  :`<div><dt>Exp. goals</dt><dd>${m.xg[0].toFixed(1)} – ${m.xg[1].toFixed(1)}</dd></div><div><dt>Likely score</dt><dd>${m.score[0]}-${m.score[1]}</dd></div><div><dt>Over 2.5</dt><dd>${pc(m.o25)}</dd></div><div><dt>Both score</dt><dd>${pc(m.btts)}</dd></div>`)+'</dl>';
- return `<article class="m"><div class="row"><span>${esc(m.lg)}</span><span>${esc(m.round||k)}</span></div><div class="tm"><span>${esc(m.h)}</span><em>v</em><span>${esc(m.a)}</span></div>${bar(m.p,two)}${dl}<div class="pk">Most likely: <b>${esc(fav(m))}</b> (${pc(Math.max(...m.p))})${m.new?' · new team, less certain':''}</div>${mk}</article>`;
+ if(m.lite)dl=`<div class="more">${LOCK}<span>${two?'Margin and total points':'Expected goals, over 2.5 and both teams to score'} in <a href="#pricing">Premium</a></span></div>`;
+ else dl='<dl>'+(two?`<div><dt>Margin</dt><dd>${m.margin>0?'+':''}${m.margin}</dd></div><div><dt>Total points</dt><dd>${m.total}</dd></div><div><dt>Start</dt><dd>${esc(k||'TBC')}</dd></div>`
+  :`<div><dt>Exp. goals</dt><dd>${m.xg[0].toFixed(1)} – ${m.xg[1].toFixed(1)}</dd></div><div><dt>Over 2.5</dt><dd>${pc(m.o25)}</dd></div><div><dt>Both score</dt><dd>${pc(m.btts)}</dd></div><div><dt>Kick-off</dt><dd>${esc(k||'TBC')}</dd></div>`)+'</dl>';
+ return `<article class="m"><div class="row"><span>${esc(m.lg)}</span><span>${esc(m.round||k)}</span></div><div class="tm"><span>${esc(m.h)}</span><em>v</em><span>${esc(m.a)}</span><button class="info" type="button" aria-expanded="false" aria-label="How we got this prediction">i</button></div>${why(m,two)}${bar(m.p,two)}${ps}${dl}<div class="pk">Most likely: <b>${esc(fav(m))}</b> (${pc(Math.max(...m.p))})${m.new?' · new team, less certain':''}</div>${mk}</article>`;
 }
 function renderRacing(s){
  $('chips').innerHTML='';$('secTitle').textContent='Horse racing: UK and Ireland';
@@ -197,8 +213,8 @@ function renderRecord(){
 function renderHero(){
  const secs=Object.values(D.sections);
  const games=secs.reduce((a,s)=>a+(s.leagues?s.leagues.reduce((b,l)=>b+l.fixtures.length+(l.locked||0),0):((s.upcoming||[]).length+(s.locked||0))),0);
- const tested=secs.reduce((a,s)=>a+((s.track&&s.track.n)||0),0);const nc=secs.reduce((a,s)=>a+(s.leagues?s.leagues.length:(s.connected?1:0)),0);
- $('heroStats').innerHTML=`<div><strong>${games}</strong>games and races predicted</div><div><strong>${nc}</strong>competitions</div><div><strong>${tested.toLocaleString('en-IE')}</strong>results tested this season</div>`;
+ const tested=secs.reduce((a,s)=>a+((s.track&&s.track.n)||0),0);const used=secs.reduce((a,s)=>a+(s.leagues?(s.sport=='rugby'?Math.max(0,...s.leagues.map(l=>(l.why&&l.why.n)||0)):s.leagues.reduce((b,l)=>b+((l.why&&l.why.n)||0),0)):0),0);const nc=secs.reduce((a,s)=>a+(s.leagues?s.leagues.length:(s.connected?1:0)),0);
+ $('heroStats').innerHTML=`<div><strong>${games}</strong>games and races predicted</div><div><strong>${used.toLocaleString('en-IE')}</strong>past results analysed</div><div><strong>${tested.toLocaleString('en-IE')}</strong>results tested this season</div>`;
  const fb=D.sections.football;const all=(fb?fb.leagues:[]).flatMap(l=>l.fixtures.map(f=>({...f,lg:l.name}))).sort((a,b)=>a.date.localeCompare(b.date));
  if(!all.length){$('feat').innerHTML='<div class="lab">Fixtures appear here after the next refresh.</div>';return}
  const lim=new Date(Date.parse(all[0].date)+6*864e5).toISOString().slice(0,10);
@@ -217,6 +233,7 @@ function renderPlan(){
 function render(){renderSports();renderList();renderRecord()}
 function route(){const h=location.hash.slice(1);if(ORDER.some(o=>o[0]==h)){sport=h;comp='all';render()}}
 $('sports').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sport=b.dataset.k;comp='all';try{history.replaceState(null,'','#'+sport)}catch(_){}render()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.info');if(!b)return;const p=b.closest('.m').querySelector('.bub');const o=b.getAttribute('aria-expanded')!='true';b.setAttribute('aria-expanded',o);p.hidden=!o});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;comp=b.dataset.c;renderList();renderRecord()});
 window.addEventListener('hashchange',route);
 $('join').addEventListener('submit',async e=>{
