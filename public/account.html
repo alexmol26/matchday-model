@@ -38,12 +38,14 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=c=>'€'+(c/100).toFixed(2);
 const q=new URLSearchParams(location.search);const RESET=q.get('reset');
+if(q.get('invite')){try{localStorage.setItem('sf_invite',q.get('invite'))}catch(_){}history.replaceState(null,'','/account.html')}
+const INV=()=>{try{return localStorage.getItem('sf_invite')}catch(_){return null}};const dropInv=()=>{try{localStorage.removeItem('sf_invite')}catch(_){}};
 const good={welcome:'Welcome aboard. Every prediction is now unlocked on your account.'};
 const bad={pending:'Your subscription is still being confirmed. Refresh this page in a minute.',error:'We could not confirm your subscription just now. Refresh this page in a minute, or contact us if it still looks wrong.'};
 const note=(t,ok)=>$('banner').innerHTML='<div class="note'+(ok?' good':'')+'">'+esc(t)+'</div>';
 if(q.get('welcome'))note(good.welcome,1);else if(bad[q.get('pay')])note(bad[q.get('pay')]);
 async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(b||{})});return r.json()}
-let MODE='signin',ME=null;
+let MODE=INV()?'signup':'signin',ME=null;
 function setMode(m){MODE=m;$('fMsg').textContent='';$('fMsg').className='msg';
  $('fTitle').textContent={signin:'Sign in',signup:'Create an account',reset:'Reset your password',newpw:'Choose a new password'}[m];
  $('fSub').textContent={signin:'Use the email and password you signed up with.',signup:'An email and a password. Then you can start your free trial.',reset:"Enter your email and we'll send you a link that works for an hour.",newpw:'Use at least 8 characters.'}[m];
@@ -69,10 +71,14 @@ async function show(){
  const per=k=>eur(P[k].cents)+' a '+P[k].interval;
  const day=t=>new Date(t).toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Dublin'});
  if(RESET&&!u){$('state').hidden=true;$('authBox').hidden=false;setMode('newpw');return}
+ if(u&&INV()&&!u.free){const j=await post('/api/invite',{code:INV()}).catch(()=>({}));if(j.ok){dropInv();note('You now have free membership. Every prediction is unlocked, with nothing to pay.',1);return show()}if(j.error&&!j.signin){dropInv();note(j.error)}}
+ else if(u&&u.free&&INV()){dropInv()}
+ if(!u&&INV())note('You\'ve been given free membership. Create an account (or sign in) below to claim it. No card needed.',1);
  if(!u){$('state').hidden=false;$('state').innerHTML='<h2 style="margin-top:0">Not signed in</h2><p class="sub" style="font-size:16px">Sign in, or create an account and try every prediction free for '+TD+' days. Then '+per('monthly')+' or '+per('yearly')+'. Cancel any time.</p>';$('authBox').hidden=false;setMode(MODE=='newpw'?'signin':MODE);return}
  $('authBox').hidden=true;$('state').hidden=false;
  const S=u.sub,live=u.access;let title,tag,line,btns='';
- if(!ME.payments){title='Your account';tag='Open';line='Subscriptions are not switched on yet, so every prediction is open to your account for now.'}
+ if(u.free){title='Free membership';tag='Free';line='You have free membership, so every prediction is unlocked. There is nothing to pay and no card on file.'}
+ else if(!ME.payments){title='Your account';tag='Open';line='Subscriptions are not switched on yet, so every prediction is open to your account for now.'}
  else if(live&&S.cancelAt){title='Cancelled';tag='Ends '+day(S.cancelAt);line='Your '+(S.status=='trialing'?'free trial':S.plan+' plan')+' is cancelled and you won\'t be charged again. You keep every prediction until '+day(S.cancelAt)+'.'}
  else if(live&&S.status=='trialing'){title='Free trial';tag='Trial';line='Your free trial ends on '+day(S.trialEnd)+'. Then '+eur(S.cents)+' a '+S.interval+' will be taken from your card, renewing until you cancel. Cancel before '+day(S.trialEnd)+' and you pay nothing. We\'ll email you before then.'}
  else if(live&&S.status=='past_due'){title='Payment problem';tag='Action needed';line='Your last payment didn\'t go through. Stripe will try your card again; to keep access, update your card under "Manage or cancel".'}
