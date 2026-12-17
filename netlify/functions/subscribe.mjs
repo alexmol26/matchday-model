@@ -5,6 +5,7 @@ import { current, hasAccess } from '../lib/users.mjs';
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
   const u = await current(req); if (!u) return json({ error: 'Create an account or sign in first.', signin: true }, 401);
+  if (u.free) return json({ error: 'You have free membership, so there is nothing to pay. Every prediction is already unlocked.' }, 409);
   if (hasAccess(u)) return json({ error: 'You already have a subscription. You can change or cancel it from your account.' }, 409);
   if (!stripeKey()) return json({ error: 'Subscriptions are not open yet.' }, 503);
   const b = await body(req); if (!b) return json({ error: 'Bad request' }, 400);
