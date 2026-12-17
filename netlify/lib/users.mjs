@@ -63,7 +63,7 @@ export async function syncSub(sub, userId) {
   const interval = price.recurring?.interval || price.interval || 'month';
   const next = {
     id: sub.id, status: sub.status, created: ms(sub.created),
-    plan: sub.metadata?.plan || (interval === 'year' ? 'yearly' : 'monthly'), cents: price.unit_amount ?? price.amount ?? null, interval,
+    plan: interval === 'year' ? 'yearly' : 'monthly', cents: price.unit_amount ?? price.amount ?? null, interval,
     trialEnd: ms(sub.trial_end), periodEnd: ms(sub.current_period_end ?? item.current_period_end),
     cancelAt: sub.cancel_at_period_end ? ms(sub.current_period_end ?? item.current_period_end) : ms(sub.cancel_at),
     checked: Date.now(),

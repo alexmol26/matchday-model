@@ -1,7 +1,7 @@
 // Accounts and subscriptions: a free trial, then monthly or yearly.
 // Settings (Netlify > Project configuration > Environment variables):
 //   SESSION_SECRET         optional; a long random string that signs the sign-in cookie (otherwise one is made and stored)
-//   STRIPE_SECRET_KEY      turns payments on (use a separate Stripe account from the shop)
+//   STRIPE_SECRET_KEY      turns payments on (use a separate Stripe account from the shop; a restricted rk_ key is best, see README)
 //   STRIPE_WEBHOOK_SECRET  lets Stripe tell the site about renewals, cancellations and failed payments (needed)
 //   MONTHLY_PRICE_CENTS / YEARLY_PRICE_CENTS / TRIAL_DAYS  optional; defaults 799, 4999 and 7
 //   RESEND_API_KEY + MAIL_FROM  recommended; the reminder email before a trial ends, and password resets
@@ -15,7 +15,7 @@ export const stripeKey = () => env('STRIPE_SECRET_KEY') || '';
 export const mailReady = () => !!(env('RESEND_API_KEY') && env('MAIL_FROM'));
 export const googleId = () => env('GOOGLE_CLIENT_ID') || null;
 const int = (k, d) => { const v = Math.round(Number(env(k))); return v > 0 ? v : d; };
-// Plans. Prices are sent to Stripe with each checkout, so nothing needs setting up in Stripe first.
+// Plans. The site creates the matching Stripe product and prices itself (see billing.mjs), so nothing needs setting up in Stripe first.
 export const PLANS = () => ({
   monthly: { cents: int('MONTHLY_PRICE_CENTS', 799), interval: 'month', name: 'Monthly' },
   yearly: { cents: int('YEARLY_PRICE_CENTS', 4999), interval: 'year', name: 'Yearly' },
@@ -55,10 +55,12 @@ export const sessionCookie = (u) => `${COOKIE}=${sign({ u: u.id, v: u.sv || 0, x
 export const clearCookies = () => [`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`, 'mm_member=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0', 'sf_player=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'];
 export const sessionOf = (req) => { const t = verify(readCookie(req)); return t && t.u ? t : null; };
 
+// Stripe API version. Webhook endpoints should be created on the same version (Stripe's default for a new endpoint).
+export const STRIPE_VERSION = '2026-11-18.endive';
 export async function stripe(path, body, method) {
   const r = await fetch('https://api.stripe.com/v1/' + path, {
     method: method || (body ? 'POST' : 'GET'),
-    headers: { Authorization: 'Bearer ' + stripeKey(), 'Content-Type': 'application/x-www-form-urlencoded', 'Stripe-Version': '2024-06-20' },
+    headers: { Authorization: 'Bearer ' + stripeKey(), 'Content-Type': 'application/x-www-form-urlencoded', 'Stripe-Version': STRIPE_VERSION },
     body: body ? new URLSearchParams(body) : undefined,
   });
   const j = await r.json().catch(() => ({}));
