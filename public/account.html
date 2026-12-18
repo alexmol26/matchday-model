@@ -10,7 +10,7 @@
 </head><body>
 <header class="top"><div class="wrap">
  <a class="brand" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="lg-bg" width="100" height="100" rx="22"/><g transform="translate(12 12) scale(.76)"><path class="lg-b" d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z"/><path class="lg-a" d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z"/><path class="lg-s" d="M50 12 V50 L72.3 80.7" fill="none" stroke-width="5" stroke-linejoin="round"/></g></svg><span>sixty<i>/</i>forty</span></a>
- <nav aria-label="Main"><a href="/#predictions">Predictions</a><a href="/#record">Track record</a><a href="/#pricing">Pricing</a></nav>
+ <nav aria-label="Main"><a href="/#predictions">Predictions</a><a href="/polymarket.html">Polymarket</a><a href="/#record">Track record</a><a href="/#pricing">Pricing</a></nav>
  <div class="hdr-cta"><span class="age" title="Adults only">18+</span></div>
 </div></header>
 <main class="band"><div class="page">
@@ -46,7 +46,7 @@ async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-
 let MODE='signin',ME=null;
 function setMode(m){MODE=m;$('fMsg').textContent='';$('fMsg').className='msg';
  $('fTitle').textContent={signin:'Sign in',signup:'Create an account',reset:'Reset your password',newpw:'Choose a new password'}[m];
- $('fSub').textContent={signin:'Use the email and password you signed up with.',signup:'An email and a password. Then you can start your free trial.',reset:"Enter your email and we'll send you a link that works for an hour.",newpw:'Use at least 8 characters.'}[m];
+ $('fSub').textContent={signin:'Use the email and password you signed up with.',signup:'An email and a password. Free, no card needed.',reset:"Enter your email and we'll send you a link that works for an hour.",newpw:'Use at least 8 characters.'}[m];
  $('fEmailRow').hidden=m=='newpw';$('fPwRow').hidden=m=='reset';$('fAdultRow').hidden=m!='signup';
  $('fPw').autocomplete=m=='signin'?'current-password':'new-password';
  $('fGo').textContent={signin:'Sign in',signup:'Create account',reset:'Email me a reset link',newpw:'Save new password'}[m];
@@ -69,7 +69,7 @@ async function show(){
  const per=k=>eur(P[k].cents)+' a '+P[k].interval;
  const day=t=>new Date(t).toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Dublin'});
  if(RESET&&!u){$('state').hidden=true;$('authBox').hidden=false;setMode('newpw');return}
- if(!u){$('state').hidden=false;$('state').innerHTML='<h2 style="margin-top:0">Not signed in</h2><p class="sub" style="font-size:16px">Sign in, or create an account and try every prediction free for '+TD+' days. Then '+per('monthly')+' or '+per('yearly')+'. Cancel any time.</p>';$('authBox').hidden=false;setMode(MODE=='newpw'?'signin':MODE);return}
+ if(!u){$('state').hidden=false;$('state').innerHTML='<h2 style="margin-top:0">Not signed in</h2><p class="sub" style="font-size:16px">Sign in, or create a free account (no card) to see every game\'s win chances and play the picks game. Premium adds all the detail: free for '+TD+' days, then '+per('monthly')+' or '+per('yearly')+'.</p>';$('authBox').hidden=false;setMode(MODE=='newpw'?'signin':MODE);return}
  $('authBox').hidden=true;$('state').hidden=false;
  const S=u.sub,live=u.access;let title,tag,line,btns='';
  if(!ME.payments){title='Your account';tag='Open';line='Subscriptions are not switched on yet, so every prediction is open to your account for now.'}
@@ -77,8 +77,8 @@ async function show(){
  else if(live&&S.status=='trialing'){title='Free trial';tag='Trial';line='Your free trial ends on '+day(S.trialEnd)+'. Then '+eur(S.cents)+' a '+S.interval+' will be taken from your card, renewing until you cancel. Cancel before '+day(S.trialEnd)+' and you pay nothing. We\'ll email you before then.'}
  else if(live&&S.status=='past_due'){title='Payment problem';tag='Action needed';line='Your last payment didn\'t go through. Stripe will try your card again; to keep access, update your card under "Manage or cancel".'}
  else if(live){title=(S.plan=='yearly'?'Yearly':'Monthly')+' plan';tag='Active';line=eur(S.cents)+' a '+S.interval+'. It renews on '+day(S.periodEnd)+' until you cancel.'}
- else{title='No plan';tag=u.trialUsed?'Ended':'Not started';line=(u.trialUsed?'Your subscription has ended, so predictions are locked. Choose a plan to unlock them again: ':'Start your '+TD+'-day free trial to see every prediction. Then ')+per('monthly')+' or '+per('yearly')+'. Cancel any time.'}
- btns+=live||!ME.payments?'<a class="btn" href="/#predictions">Go to predictions</a>':'<a class="btn" href="/#pricing">'+(u.trialUsed?'Choose a plan':'Start free trial')+'</a>';
+ else{title='Free account';tag='Free';line=(u.trialUsed?'Your Premium subscription has ended. You keep the free account: every game\'s win chances and the picks game. Premium again: ':'You can see every game\'s win chances and play the picks game. Premium adds predicted scores, the reasoning and horse racing: free for '+TD+' days, then ')+per('monthly')+' or '+per('yearly')+'. Cancel any time.'}
+ btns+='<a class="btn" href="/#predictions">Go to predictions</a>';if(ME.payments&&!live)btns+='<a class="btn dark" href="/#pricing">'+(u.trialUsed?'See Premium':'Try Premium free')+'</a>';
  if(ME.payments&&S)btns+='<button class="btn dark" id="manage" type="button">'+(live?'Manage or cancel':'Billing and receipts')+'</button>';
  btns+='<button class="btn ghost" id="out" type="button">Sign out</button>';
  $('state').innerHTML='<div class="status"><h2 style="margin:0">'+esc(title)+'</h2><span class="tag">'+esc(tag)+'</span></div>'

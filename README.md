@@ -1,15 +1,16 @@
 # Sixty Forty
 
-Sports predictions with an honest track record, for members on a 7-day free trial or a monthly or yearly subscription: football (18 European leagues), NFL, NBA, NHL, rugby union and UK & Irish horse racing. 18+.
+Sports predictions with an honest track record: 3 free picks a day for everyone, every game's win chances with a free account, and all the detail with Premium (7-day free trial, then monthly or yearly). Football (18 European leagues), NFL, NBA, NHL, rugby union and UK & Irish horse racing. 18+.
 
 ## How it runs (Netlify, free plan)
 
-- `public/` is the website (index, account, terms, privacy). It reads `/api/site`; before the first refresh the function falls back to `netlify/lib/snapshot.json`.
+- `public/` is the website (index, polymarket, account, terms, privacy). It reads `/api/site`; before the first refresh the function falls back to `netlify/lib/snapshot.json`.
 - Scheduled functions in `netlify/functions/` refresh the data and save it in Netlify Blobs:
   - `refresh-football` (4 times a day): results and odds from football-data.co.uk, fixtures from football-data.co.uk, openfootball and ESPN.
   - `refresh-us` (every 3 hours): NFL from nflverse, NBA and NHL from ESPN.
   - `refresh-rugby` (every 3 hours): URC, Premiership, Top 14 and Champions Cup from ESPN.
   - `refresh-racing` (8 times a day): The Racing API free plan. Needs environment variables `RACING_API_USERNAME` and `RACING_API_PASSWORD`.
+  - `refresh-polymarket` (hourly, kept light to save Netlify credits): match-winner prices from Polymarket's public Gamma API (no key) for football, NFL, NBA, NHL and rugby, saved as the `polymarket` blob. `/api/polymarket` also refreshes it on demand if it is over 3 hours old.
 - In Netlify you can run any scheduled function straight away from Logs & metrics > Functions > (function) > Run now.
 
 ## Models (in `netlify/lib/`)
@@ -18,19 +19,27 @@ Sports predictions with an honest track record, for members on a 7-day free tria
 - `margin.mjs`: offence/defence ratings from points (ridge regression, recent games weighted more); win chance from predicted margin.
 - `racing.mjs`: runner score from official rating vs field, recent form and time off, turned into win chances; weights re-learned from stored results after 150 races.
 
+- `polymarket.mjs`: fetches Polymarket's sports markets and matches each game to our fixture by team names (accents, short names and aliases handled) and kick-off within 30 hours. Where a game has **no bookmaker prices** and the Polymarket market holds at least $5,000 (`MIN_LIQ`), its prices are mixed in: 75% market for football, 70% for the NFL, NBA, NHL and rugby (`PM_W`), the same weights that tested best against bookmaker prices. Games that already have bookmaker prices keep them; Polymarket is only shown next to them. This mix is not yet backtested for NBA, NHL and rugby.
+- `free.mjs`: picks the 3 free games a day (the most confident in the next 2 days, one per sport first).
+
 Track records are walk-forward: each week the model is refitted on earlier games only and predicts the next week.
+
+Model test, December 2026 (2,023 games across 5 football leagues, walk-forward, log loss, lower is better): ratings only 0.974, bookmaker prices only 0.968, the site's blend 0.969. Higher market weights and recalibration changed the third decimal at most. Bookmaker prices are the ceiling for football; the gains available are in games that have no bookmaker prices, which is why Polymarket is mixed in there only.
+
+Each card's confidence badge (Strong 70%+, Good 60%+, Lean 50%+, Close call) comes with how often favourites in that band actually won in that league (at least 15 games) or that sport, from the walk-forward track record.
 
 ## Rebuilding the fallback snapshot
 
 `node tools/snapshot.mjs <football csv files> --nfl games.csv --espn espn.txt --fixtures fixtures.json --now YYYY-MM-DD`
 
-## Accounts, free trial and subscriptions (Stripe)
+## Free, free account and Premium (Stripe)
 
-- Signed out, or signed in without a trial or plan: the track record, the results carousel and the number of games waiting. No upcoming predictions are sent to the browser.
-- Free trial (7 days, card taken on Stripe's page, nothing charged) and then a plan: EUR 7.99 a month or EUR 49.99 a year, renewing until cancelled. Members see every game in every sport, with all the detail, and the picks game.
+- Everyone, signed out too: 3 full free picks a day, the track record, the results carousel and Polymarket's chances on `/polymarket.html`. Other upcoming predictions are not sent to the browser.
+- Free account (email and password or Google, no card): win chances for every football, NFL, NBA, NHL and rugby game (no predicted scores, goals or margins, no racing), our chances next to Polymarket's, and the picks game.
+- Premium: free trial (7 days, card taken on Stripe's page, nothing charged) and then a plan: EUR 7.99 a month or EUR 49.99 a year, renewing until cancelled. Every game in every sport with all the detail, confidence ratings, bookmaker and Polymarket prices on each card, and racing.
 - One free trial per account. A later subscription starts paid. Two checkouts at once can't create two subscriptions: the newer one is cancelled.
 
-Gating happens on the server (`netlify/lib/gate.mjs`). Until `STRIPE_SECRET_KEY` is set, any signed-in account sees everything and the plan button says subscriptions open soon.
+Gating happens on the server (`netlify/lib/gate.mjs`: tiers `none`, `account`, `premium`). Until `STRIPE_SECRET_KEY` is set, any signed-in account sees everything and the plan button says subscriptions open soon.
 
 Environment variables (Netlify > Project configuration > Environment variables):
 
@@ -50,6 +59,6 @@ Accounts live in the Netlify Blobs store `users` (scrypt password hashes, nothin
 
 Functions: `signup`, `signin`, `logout`, `me`, `account` (change password, delete account), `reset`, `google`, `subscribe` (Stripe Checkout, subscription with trial), `welcome` (confirms the checkout and unlocks), `portal` (Stripe billing page), `stripe-webhook`.
 
-## Picks game (members)
+## Picks game (free accounts)
 
-`/api/picks` (GET games and your picks, POST a pick). Players need the free trial or a plan (the points on offer would give the model's chances away); records are kept per account in the Netlify Blobs store `picks`. A right pick earns `10 / chance` points (bookmaker odds when available, otherwise the model), between 11 and 200. 5 picks a day. Points are a score only; there is no unlock, since members already see every prediction. `settle-picks` runs every 3 hours and pays out from the latest results; unsettled picks are voided after 6 days. Settings are at the top of `netlify/lib/picks.mjs`.
+`/api/picks` (GET games and your picks, POST a pick). Players need an account, free or Premium (the points on offer give the model's chances away, and free accounts see those anyway); records are kept per account in the Netlify Blobs store `picks`. A right pick earns `10 / chance` points (bookmaker odds when available, otherwise the model), between 11 and 200. 5 picks a day. Points are a score only; there is no unlock. `settle-picks` runs every 3 hours and pays out from the latest results; unsettled picks are voided after 6 days. Settings are at the top of `netlify/lib/picks.mjs`.
