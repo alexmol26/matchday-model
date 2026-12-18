@@ -34,8 +34,8 @@ Gating happens on the server (`netlify/lib/gate.mjs`). Until `STRIPE_SECRET_KEY`
 
 Environment variables (Netlify > Project configuration > Environment variables):
 
-- `STRIPE_SECRET_KEY` (required for payments). Use a Stripe account separate from any other business, and check with Stripe that this use is allowed. No products need creating: each checkout sends its own monthly or yearly price.
-- `STRIPE_WEBHOOK_SECRET` (required). In Stripe > Developers > Webhooks add the endpoint `https://<your site>/api/stripe-webhook` with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` and `customer.subscription.trial_will_end`, then copy its signing secret here. The site also re-checks each subscription with Stripe every 6 hours in case a message is missed.
+- `STRIPE_SECRET_KEY` (required for payments). Use a Stripe account separate from any other business, and check with Stripe that this use is allowed. Best is a restricted key (`rk_live_...`, Stripe > Developers > API keys > Create restricted key) with Write on: Checkout Sessions, Customers, Subscriptions, Products, Prices, Customer portal, Refunds; Read on Charges. No products need creating: the site makes the "Sixty Forty" product with its monthly and yearly prices (`netlify/lib/billing.mjs`), and the billing page set-up, the first time someone opens checkout.
+- `STRIPE_WEBHOOK_SECRET` (required). In Stripe > Developers > Webhooks add the endpoint `https://<your site>/api/stripe-webhook` with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.trial_will_end`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created` and `radar.early_fraud_warning.created` (leave the API version on Stripe's latest), then copy its signing secret here. A full refund or a dispute ends the subscription so the member isn't charged again; a fraud warning refunds that payment and ends it. The site also re-checks each subscription with Stripe every 6 hours in case a message is missed.
 - `RESEND_API_KEY` and `MAIL_FROM` (recommended): the reminder email about 3 days before a trial ends (sent from the `trial_will_end` event), and password resets.
 - `MONTHLY_PRICE_CENTS`, `YEARLY_PRICE_CENTS`, `TRIAL_DAYS` (optional, defaults 799 / 4999 / 7). Existing subscribers keep their price; a new price applies to new checkouts only.
 - `SESSION_SECRET` (optional): a long random string that signs the sign-in cookie. Without it a random key is made and kept in the `users` Blobs store.
@@ -43,7 +43,7 @@ Environment variables (Netlify > Project configuration > Environment variables):
 
 In Stripe, also:
 
-- Settings > Billing > Customer portal: turn it on, allow cancelling (at the end of the period), switching between the monthly and yearly prices, and updating the card. The account page's "Manage or cancel" button opens it.
+- Settings > Billing > Customer portal: the site makes its own set-up (switch monthly/yearly, cancel at the end of the period, update card, receipts), so nothing to tick here. The account page's "Manage or cancel" button opens it.
 - Settings > Billing > Subscriptions and emails: turn on the emails for upcoming renewals, failed payments and receipts, and the free-trial reminder. Smart retries handle failed cards.
 
 Accounts live in the Netlify Blobs store `users` (scrypt password hashes, nothing in plain text). Limits: 5 sign-ups per connection per day, 40 sign-in tries per hour, and an account locks for 15 minutes after 10 wrong passwords. Changing or resetting a password signs out every other device. Deleting an account cancels its subscription first.

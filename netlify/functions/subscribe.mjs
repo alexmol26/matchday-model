@@ -2,6 +2,7 @@
 // Sends a signed-in account to Stripe's secure page. The first trial is free; a later subscription starts paid.
 import { stripe, stripeKey, json, body, origin, PLANS, trialDays, eur } from '../lib/auth.mjs';
 import { current, hasAccess } from '../lib/users.mjs';
+import { catalog } from '../lib/billing.mjs';
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
   const u = await current(req); if (!u) return json({ error: 'Create an account or sign in first.', signin: true }, 401);
@@ -14,14 +15,16 @@ export default async (req) => {
   if (b.startNow !== true) return json({ error: 'Please tick the box about access starting straight away.' }, 400);
   const plan = plans[key]; const trial = !u.trialUsed; const days = trialDays(); const site = origin(req);
   const per = `${eur(plan.cents)} a ${plan.interval}`;
+  let price;
+  try { price = (await catalog(site)).prices[key]; } catch (e) {
+    console.error('subscribe catalog', e.message);
+    return json({ error: 'The payment page could not be opened. Please try again shortly.' }, 502);
+  }
   const p = {
     mode: 'subscription',
+    'line_items[0][price]': price.id,
     'line_items[0][quantity]': 1,
-    'line_items[0][price_data][currency]': 'eur',
-    'line_items[0][price_data][unit_amount]': plan.cents,
-    'line_items[0][price_data][recurring][interval]': plan.interval,
-    'line_items[0][price_data][product_data][name]': `Sixty Forty ${plan.name.toLowerCase()}`,
-    'line_items[0][price_data][product_data][description]': 'Every prediction in every sport we cover. Renews until you cancel.',
+    integration_identifier: 'sixty_forty_trial_qmxvrtza',
     client_reference_id: u.id,
     payment_method_collection: 'always',
     'metadata[user]': u.id, 'metadata[plan]': key, 'metadata[adult_confirmed]': 'yes', 'metadata[start_now_consent]': 'yes',
