@@ -50,6 +50,14 @@ Accounts live in the Netlify Blobs store `users` (scrypt password hashes, nothin
 
 Functions: `signup`, `signin`, `logout`, `me`, `account` (change password, delete account), `reset`, `google`, `subscribe` (Stripe Checkout, subscription with trial), `welcome` (confirms the checkout and unlocks), `portal` (Stripe billing page), `stripe-webhook`.
 
+## Free weekly email (newsletter)
+
+A signup box on the home page (`#newsletter`) posts to `/api/newsletter`. It asks for an email and an 18+ tick, then emails a confirm link (double opt-in); confirmed addresses are added to Resend's contacts. Every signup is also kept in the Netlify Blobs store `newsletter`. Add `?src=tiktok` (or any word) to a link to see where signups came from.
+
+- Needs `RESEND_API_KEY` and `MAIL_FROM` (already used for trial reminders). Without them, signups are stored but no confirm email goes out.
+- `NEWSLETTER_SEGMENT_ID` (optional): in Resend > Audience > Segments, make a segment called "Weekly email" and paste its id here, so the weekly email goes only to newsletter readers and not to every account.
+- Write and send each issue in Resend > Broadcasts. Resend adds the unsubscribe link and handles unsubscribes. Free plan: up to 1,000 contacts.
+
 ## Picks game (members)
 
 `/api/picks` (GET games and your picks, POST a pick). Players need the free trial or a plan (the points on offer would give the model's chances away); records are kept per account in the Netlify Blobs store `picks`. A right pick earns `10 / chance` points (bookmaker odds when available, otherwise the model), between 11 and 200. 5 picks a day. Points are a score only; there is no unlock, since members already see every prediction. `settle-picks` runs every 3 hours and pays out from the latest results; unsettled picks are voided after 6 days. Settings are at the top of `netlify/lib/picks.mjs`.

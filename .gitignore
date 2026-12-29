@@ -1,2 +1,4 @@
 node_modules
 .netlify
+tools/clips/out/
+__pycache__/

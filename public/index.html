@@ -126,6 +126,17 @@
  </div>
 </div></section>
 
+<section class="band center" id="newsletter"><div class="wrap">
+ <h2>The free weekly email</h2>
+ <p class="sub">Every Friday: how the model did last week, misses included, plus one free prediction for the weekend and the numbers behind it. No spam, no betting offers. Unsubscribe in one click.</p>
+ <form class="newsbox" id="nForm" novalidate>
+  <div class="row"><input type="email" id="nEmail" autocomplete="email" placeholder="Your email" aria-label="Email" required><button class="btn" type="submit" id="nGo">Get it free</button></div>
+  <input type="text" name="company" id="nHp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+  <label class="ck" for="nAdult"><input type="checkbox" id="nAdult"><span>I am 18 or over and happy to get the weekly email. See our <a href="/privacy.html" target="_blank">privacy notice</a>.</span></label>
+  <div class="msg" id="nMsg" role="status" aria-live="polite"></div>
+ </form>
+</div></section>
+
 <section class="band" id="faq"><div class="wrap">
  <h2 class="center">Questions? Answered.</h2>
  <div class="faq">
@@ -133,7 +144,7 @@
   <details><summary>How does the free trial work?</summary><p id="faqTrial">Create an account, choose monthly or yearly and add a card. For 7 days you get everything free. We email you before the trial ends. Cancel before then and you pay nothing; otherwise your plan starts and renews until you cancel. There is one free trial per person.</p></details>
   <details><summary>How do I cancel?</summary><p>Open your account and choose "Manage or cancel". It takes a couple of clicks. You keep access until the end of the time you've paid for, and you won't be charged again.</p></details>
   <details><summary>Monthly or yearly?</summary><p id="faqPlans">The predictions are the same. Monthly is €7.99 a month. Yearly is €49.99 once a year, which works out at €4.17 a month. You can switch from your account.</p></details>
-  <details><summary>Is anything free?</summary><p>The track record and every past result are free for everyone, so you can judge us before you sign up. Upcoming predictions and the picks game are for members on the free trial or a plan.</p></details>
+  <details><summary>Is anything free?</summary><p>The track record and every past result are free for everyone, so you can judge us before you sign up. Upcoming predictions and the picks game are for members on the free trial or a plan. The free weekly email also has one prediction for the weekend.</p></details>
   <details><summary>Will it make me money?</summary><p>No one can promise that, and we don't. Sport is random: even a 70% favourite loses about three times in ten, and the bookmakers' margin means most people who bet lose over time. Sixty Forty is for people who enjoy the numbers.</p></details>
   <details><summary>Can I get a refund?</summary><p>Cancel during the free trial and you're never charged. If you cancel within 14 days of subscribing and a payment has already been taken, contact us and we'll refund the part you haven't used. After that, cancelling stops future payments and you keep access until the end of the time you've paid for.</p></details>
   <details><summary>Can I use it on my phone?</summary><p>Yes. Sign in on any device. On a phone you can also add Sixty Forty to your home screen so it opens like an app.</p></details>
@@ -423,6 +434,18 @@ $('sports').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('list').addEventListener('click',e=>{const b=e.target.closest('.info');if(!b)return;const p=b.closest('.m').querySelector('.bub');const o=b.getAttribute('aria-expanded')!='true';b.setAttribute('aria-expanded',o);p.hidden=!o});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;comp=b.dataset.c;renderList();renderRecord()});
 document.querySelector('footer').addEventListener('click',e=>{const a=e.target.closest('[data-sport]');if(!a)return;e.preventDefault();sport=a.dataset.sport;comp='all';render();$('predictions').scrollIntoView()});
+/* --- weekly email --- */
+$('nForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('nMsg'),email=$('nEmail').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.className='msg err';m.textContent='Please enter a valid email address.';return}
+ if(!$('nAdult').checked){m.className='msg err';m.textContent='Please confirm you are 18 or over.';return}
+ if(window.__PREVIEW){m.className='msg ok';m.textContent='Nearly done: check your inbox and tap the confirm link. (Preview only: nothing was sent.)';return}
+ $('nGo').disabled=true;m.className='msg';m.textContent='Signing you up…';
+ try{const r=await fetch('/api/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,adult:true,company:$('nHp').value,src:new URLSearchParams(location.search).get('src')||'site'})});const j=await r.json();
+  if(j.error){m.className='msg err';m.textContent=j.error}
+  else{m.className='msg ok';m.textContent=j.already?"You're already on the list. See you Friday.":j.sent?'Nearly done: check your inbox and tap the confirm link.':"You're on the list. See you Friday.";$('nForm').reset()}}
+ catch(_){m.className='msg err';m.textContent='That didn\'t work. Please try again.'}
+ $('nGo').disabled=false});
+{const q=new URLSearchParams(location.search).get('news');if(q){const m=$('nMsg');m.className=q=='confirmed'?'msg ok':'msg err';m.textContent=q=='confirmed'?"You're in. The first email arrives on Friday.":'That confirm link has expired. Sign up again below and we\'ll send a new one.'}}
 $('noticeX').onclick=()=>{sessionStorage.setItem('sf-notice','x');$('notice').hidden=true};
 function route(){const h=location.hash.slice(1);if(ORDER.some(o=>o[0]==h)){sport=h;comp='all';render();$('predictions').scrollIntoView()}}
 window.addEventListener('hashchange',route);
