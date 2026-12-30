@@ -1,6 +1,6 @@
 // Start the free trial or a subscription: POST {plan: 'monthly'|'yearly', adult, startNow}.
 // Sends a signed-in account to Stripe's secure page. The first trial is free; a later subscription starts paid.
-import { stripe, stripeKey, json, body, origin, PLANS, trialDays, eur } from '../lib/auth.mjs';
+import { stripe, stripeKey, json, body, origin, PLANS, trialDays, eur, stripeProblem } from '../lib/auth.mjs';
 import { current, hasAccess } from '../lib/users.mjs';
 import { catalog } from '../lib/billing.mjs';
 export default async (req) => {
@@ -18,7 +18,7 @@ export default async (req) => {
   let price;
   try { price = (await catalog(site)).prices[key]; } catch (e) {
     console.error('subscribe catalog', e.message);
-    return json({ error: 'The payment page could not be opened. Please try again shortly.' }, 502);
+    return json({ error: 'The payment page could not be opened. Please try again shortly.', problem: stripeProblem(e, 'catalog') }, 502);
   }
   const p = {
     mode: 'subscription',
@@ -43,7 +43,7 @@ export default async (req) => {
     return json({ url: s.url, trial, plan: key });
   } catch (e) {
     console.error('subscribe', e.message);
-    return json({ error: 'The payment page could not be opened. Please try again shortly.' }, 502);
+    return json({ error: 'The payment page could not be opened. Please try again shortly.', problem: stripeProblem(e, 'checkout') }, 502);
   }
 };
 export const config = { path: '/api/subscribe' };

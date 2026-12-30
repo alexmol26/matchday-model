@@ -64,9 +64,13 @@ export async function stripe(path, body, method) {
     body: body ? new URLSearchParams(body) : undefined,
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error?.message || 'Stripe error ' + r.status);
+  if (!r.ok) { const e = new Error(j.error?.message || 'Stripe error ' + r.status); e.status = r.status; e.code = j.error?.code; e.param = j.error?.param; e.path = path.split('?')[0]; throw e; }
   return j;
 }
+// A short, safe description of a Stripe failure to show on the page, so a setup problem (wrong key, missing permission)
+// can be seen without opening the logs. Keys and account ids are taken out.
+export const stripeProblem = (e, stage) => ({ stage, status: e.status || null, code: e.code || null, param: e.param || null, call: e.path || null,
+  detail: String(e.message || '').replace(/\b[a-z]{2,4}_(live|test)_[A-Za-z0-9*._-]+/g, '[key]').replace(/\bacct_[A-Za-z0-9]+/g, '[account]').slice(0, 300) });
 // Checks a Stripe webhook signature (header "Stripe-Signature: t=...,v1=...").
 export function stripeSigOk(payload, header, secretKey, now = Date.now()) {
   if (!header || !secretKey) return false;
