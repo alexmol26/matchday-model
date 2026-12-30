@@ -49,6 +49,7 @@ Environment variables (Netlify > Project configuration > Environment variables):
 - `MONTHLY_PRICE_CENTS`, `YEARLY_PRICE_CENTS`, `TRIAL_DAYS` (optional, defaults 799 / 4999 / 7). Existing subscribers keep their price; a new price applies to new checkouts only.
 - `SESSION_SECRET` (optional): a long random string that signs the sign-in cookie. Without it a random key is made and kept in the `users` Blobs store.
 - `GOOGLE_CLIENT_ID` (optional): shows "Continue with Google". Create a Web client in Google Cloud and add your site address as an authorised JavaScript origin.
+- `ADMIN_EMAILS` (for the dashboard): the email(s) of the owner account(s), comma-separated. Those accounts can open `/admin.html`.
 
 In Stripe, also:
 
@@ -62,3 +63,7 @@ Functions: `signup`, `signin`, `logout`, `me`, `account` (change password, delet
 ## Picks game (free accounts)
 
 `/api/picks` (GET games and your picks, POST a pick). Players need an account, free or Premium (the points on offer give the model's chances away, and free accounts see those anyway); records are kept per account in the Netlify Blobs store `picks`. A right pick earns `10 / chance` points (bookmaker odds when available, otherwise the model), between 11 and 200. 5 picks a day. Points are a score only; there is no unlock. `settle-picks` runs every 3 hours and pays out from the latest results; unsettled picks are voided after 6 days. Settings are at the top of `netlify/lib/picks.mjs`.
+
+## Owner dashboard
+
+`/admin.html` (with `/api/admin`) shows accounts made, new sign-ups per day, paying subscribers, free trials, cancellations, failing cards, trial-to-paid rate, money taken (Stripe charges less refunds, before Stripe's fees and VAT), monthly recurring revenue, and the latest payments and subscriptions, for the last 7, 30 or 90 days or all time. Only signed-in accounts listed in `ADMIN_EMAILS` can load it; everyone else gets a sign-in or "not your dashboard" screen. Accounts come from the `users` Blobs store; subscriptions and payments from Stripe (the restricted key needs Read on Charges and Subscriptions), falling back to the site's saved subscription records if Stripe can't be read. Emails are shortened (`al***@gmail.com`). The page refreshes every 2 minutes while open, and the account page shows an "Open dashboard" button to admins.

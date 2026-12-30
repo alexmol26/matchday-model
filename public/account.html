@@ -78,7 +78,7 @@ async function show(){
  else if(live&&S.status=='past_due'){title='Payment problem';tag='Action needed';line='Your last payment didn\'t go through. Stripe will try your card again; to keep access, update your card under "Manage or cancel".'}
  else if(live){title=(S.plan=='yearly'?'Yearly':'Monthly')+' plan';tag='Active';line=eur(S.cents)+' a '+S.interval+'. It renews on '+day(S.periodEnd)+' until you cancel.'}
  else{title='Free account';tag='Free';line=(u.trialUsed?'Your Premium subscription has ended. You keep the free account: every game\'s win chances and the picks game. Premium again: ':'You can see every game\'s win chances and play the picks game. Premium adds predicted scores, the reasoning and horse racing: free for '+TD+' days, then ')+per('monthly')+' or '+per('yearly')+'. Cancel any time.'}
- btns+='<a class="btn" href="/#predictions">Go to predictions</a>';if(ME.payments&&!live)btns+='<a class="btn dark" href="/#pricing">'+(u.trialUsed?'See Premium':'Try Premium free')+'</a>';
+ if(ME.admin)btns+='<a class="btn" href="/admin.html">Open dashboard</a>'; btns+='<a class="btn" href="/#predictions">Go to predictions</a>';if(ME.payments&&!live)btns+='<a class="btn dark" href="/#pricing">'+(u.trialUsed?'See Premium':'Try Premium free')+'</a>';
  if(ME.payments&&S)btns+='<button class="btn dark" id="manage" type="button">'+(live?'Manage or cancel':'Billing and receipts')+'</button>';
  btns+='<button class="btn ghost" id="out" type="button">Sign out</button>';
  $('state').innerHTML='<div class="status"><h2 style="margin:0">'+esc(title)+'</h2><span class="tag">'+esc(tag)+'</span></div>'
