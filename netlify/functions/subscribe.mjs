@@ -39,7 +39,15 @@ export default async (req) => {
   if (u.customer) p.customer = u.customer; else p.customer_email = u.email;
   if (trial) { p['subscription_data[trial_period_days]'] = days; p['subscription_data[trial_settings][end_behavior][missing_payment_method]'] = 'cancel'; }
   try {
-    const s = await stripe('checkout/sessions', p);
+    let s;
+    try { s = await stripe('checkout/sessions', p); }
+    catch (e) {
+      // Stripe Managed Payments (Stripe sells as merchant of record and handles VAT) doesn't allow our own text on its page,
+      // and shows its own trial and renewal terms instead.
+      if (!/custom_text/.test(e.message || '')) throw e;
+      delete p['custom_text[submit][message]'];
+      s = await stripe('checkout/sessions', p);
+    }
     return json({ url: s.url, trial, plan: key });
   } catch (e) {
     console.error('subscribe', e.message);
