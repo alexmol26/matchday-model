@@ -1,10 +1,10 @@
 // Owner dashboard data: accounts, subscriptions and money. GET /api/admin
 // Only for signed-in accounts whose email is listed in the ADMIN_EMAILS setting (comma-separated) in Netlify.
-// No passwords, card details or full emails are sent: emails are shortened (al***@gmail.com).
+// No passwords or card details are sent. Emails are shown in full so the owner can see who signed up.
 import { json, stripe, stripeKey, adminEmails, isAdmin } from '../lib/auth.mjs';
 import { current, ustore, LIVE } from '../lib/users.mjs';
 
-const mask = (e) => { const [a, d] = String(e || '').split('@'); return d ? (a.slice(0, 2) + '***@' + d) : ''; };
+const mask = (e) => String(e || '').trim().toLowerCase();
 const ms = (t) => (t ? t * 1000 : null);
 
 // Every account (newest data straight from the store, read in small batches).
@@ -43,12 +43,12 @@ export default async (req) => {
   const errors = []; const key = stripeKey();
   const users = await accounts();
   const emailOf = new Map(users.filter((x) => x.customer).map((x) => [x.customer, x.email]));
-  const acc = users.map((x) => ({ created: x.created || null, google: !!x.google, live: !!(x.sub && LIVE(x.sub.status)), trialUsed: !!x.trialUsed }));
 
   // Subscriptions: Stripe is the record. If it can't be read, fall back to what the site saved on each account.
-  let subs = null; let pays = null;
+  let subs = null; let pays = null; let raw = [];
+  const cusOf = (s) => (typeof s.customer === 'object' ? s.customer?.id : s.customer);
   if (key) {
-    try { subs = (await all('subscriptions?status=all')).map((s) => subRow(s, emailOf.get(typeof s.customer === 'object' ? s.customer?.id : s.customer))); }
+    try { raw = await all('subscriptions?status=all'); subs = raw.map((s) => subRow(s, emailOf.get(cusOf(s)))); }
     catch (e) { errors.push({ what: 'subscriptions', msg: e.message }); }
     try {
       pays = (await all('charges')).map((c) => ({
@@ -58,6 +58,18 @@ export default async (req) => {
     } catch (e) { errors.push({ what: 'payments', msg: e.message }); }
   }
   if (!subs) subs = users.filter((x) => x.sub).map((x) => ({ ...x.sub, endedAt: null, who: mask(x.email), saved: true }));
+
+  // Each account with its current plan: Stripe's subscription for that customer when there is one (a live one first), else the saved copy.
+  const byCus = new Map();
+  for (const s of raw) {
+    const cus = cusOf(s); const cur = byCus.get(cus);
+    if (!cur || (LIVE(s.status) && !LIVE(cur.status)) || (LIVE(s.status) === LIVE(cur.status) && s.created > cur.created)) byCus.set(cus, s);
+  }
+  const acc = users.map((x) => {
+    const st = x.customer && byCus.get(x.customer); const sub = st ? subRow(st, x.email) : x.sub || null;
+    return { email: x.email, created: x.created || null, google: !!x.google, password: !!x.pw, trialUsed: !!x.trialUsed, live: !!(sub && LIVE(sub.status)),
+      sub: sub ? { status: sub.status, plan: sub.plan, trialEnd: sub.trialEnd || null, periodEnd: sub.periodEnd || null, cancelAt: sub.cancelAt || null } : null };
+  });
 
   return json({
     updated: Date.now(),

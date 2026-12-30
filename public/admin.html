@@ -2,7 +2,7 @@
 <html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard · Sixty Forty</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="Sixty Forty owner dashboard (private, admin accounts only): how many accounts have been made, new sign-ups per day, paying subscribers, free trials, monthly and yearly plans, cancellations, trial-to-paid rate, money taken from Stripe, monthly recurring revenue, recent payments and subscriptions. Black and yellow.">
+<meta name="claude:search" content="Sixty Forty owner dashboard (private, admin accounts only): how many accounts have been made, a searchable list of everyone who signed up (email, date, Google or email, plan) with CSV download, new sign-ups per day, paying subscribers, free trials, monthly and yearly plans, cancellations, trial-to-paid rate, money taken from Stripe, monthly recurring revenue, recent payments and subscriptions. Black and yellow.">
 <link rel="icon" href="/logo.svg" type="image/svg+xml"><meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -76,6 +76,15 @@ td.r,th.r{text-align:right}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;background:var(--y);color:#000;font-weight:700;text-decoration:none;border:0}
 ol.steps{text-align:left;color:var(--mute);padding-left:20px}ol.steps b{color:var(--ink)}
 code{background:#1d1d1d;border:1px solid var(--bd);border-radius:6px;padding:1px 6px;color:var(--y)}
+.phead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+.ptools{display:flex;gap:8px;flex-wrap:wrap}
+.ptools input{background:#0b0b0b;border:1px solid var(--bd);color:var(--ink);border-radius:99px;min-height:36px;padding:0 14px;font:inherit;min-width:220px}
+.ptools input:focus{outline:2px solid var(--y);outline-offset:1px}
+.chips.small{margin:0 0 10px}.chips.small button{min-height:32px;padding:0 12px;font-size:13px}
+.chips.small button span{opacity:.7;margin-left:4px;font-weight:500}
+.ppl td.e{overflow-wrap:anywhere}
+@media(max-width:600px){.ppl th:nth-child(3),.ppl td:nth-child(3){display:none}.ppl td,.ppl th{padding:8px 4px}.ptools input{min-width:0;flex:1}.ptools{width:100%}}
+.more{display:block;margin:12px auto 0}
 .foot{color:var(--mute);font-size:12.5px;margin:22px 0 40px;max-width:80ch}
 .loading{opacity:.55;transition:opacity .2s}
 .kpi .s{min-height:2.6em}
@@ -108,11 +117,18 @@ code{background:#1d1d1d;border:1px solid var(--bd);border-radius:6px;padding:1px
    <div class="card"><h3>Subscriptions right now</h3><p class="sub">Everyone with a Premium plan or trial, from Stripe.</p><div class="rows" id="subRows"></div></div>
    <div class="card"><h3>Accounts right now</h3><p class="sub">Everyone who has signed up, free or Premium.</p><div class="rows" id="accRows"></div></div>
   </div>
+  <div class="card" id="people" style="margin-top:12px">
+   <div class="phead"><div><h3>Everyone who signed up</h3><p class="sub" id="pplSub"></p></div>
+    <div class="ptools"><input type="search" id="pplQ" placeholder="Search by email" aria-label="Search accounts by email" autocomplete="off"><button class="ghost" id="pplCsv" type="button">Download list (CSV)</button></div></div>
+   <div class="chips small" id="pplF" role="group" aria-label="Filter accounts"></div>
+   <div id="pplTable"></div>
+   <button class="ghost more" id="pplMore" type="button" hidden>Show more</button>
+  </div>
   <div class="grid2">
    <div class="card"><h3>Latest payments</h3><p class="sub">The 12 most recent card payments.</p><div id="payTable"></div></div>
    <div class="card"><h3>Latest subscriptions</h3><p class="sub">The 12 most recently started trials and plans.</p><div id="subTable"></div></div>
   </div>
-  <p class="foot">Money is what customers paid on Stripe, less refunds, before Stripe's fees and any VAT (with Stripe Managed Payments, Stripe takes those out before paying you; your payouts are in the Stripe dashboard). Monthly recurring is every paying plan counted per month (a yearly plan counts as a twelfth). Deleted accounts aren't counted. Times are Irish time.</p>
+  <p class="foot">Money is what customers paid on Stripe, less refunds, before Stripe's fees and any VAT (with Stripe Managed Payments, Stripe takes those out before paying you; your payouts are in the Stripe dashboard). Monthly recurring is every paying plan counted per month (a yearly plan counts as a twelfth). Deleted accounts aren't counted or listed. The sign-up list follows the time range above; choose All time to see everyone. Times are Irish time.</p>
  </section>
 </main>
 <div class="tip" id="tip" hidden></div>
@@ -127,7 +143,7 @@ const eur=c=>'€'+(c/100).toLocaleString('en-IE',{minimumFractionDigits:c%100?2
 const eur0=c=>'€'+Math.round(c/100).toLocaleString('en-IE');
 const n0=n=>n.toLocaleString('en-IE');
 const LIVE=s=>['trialing','active','past_due'].includes(s);
-let D=null,range=30;
+let D=null,range=30,pplF='all',pplN=50,pplStart=0;
 
 function gate(kind,msg){
  $('dash').hidden=true;const g=$('gate');g.textContent='';
@@ -238,6 +254,7 @@ function render(){
   meterRow('Signed up with Google',`${n0(A.length-g)} with email and password`,n0(g),g/at),
   meterRow('Ever tried Premium','Started a trial or plan at some point',n0(A.filter(a=>a.trialUsed).length),A.filter(a=>a.trialUsed).length/at));
 
+ pplStart=start;renderPeople();
  const pt=$('payTable');pt.textContent='';const PL=(D.payments||[]).slice().sort((a,b)=>b.t-a.t).slice(0,12);
  if(!PL.length)pt.append(el('div',{class:'empty',text:D.payments?'No payments yet. Trials are free for 7 days, so the first ones come after that.':'Payments appear here once Stripe is connected.'}));
  else{const tb=el('table');const h=el('tr');['When','Who','Amount','Status'].forEach((x,i)=>h.append(el('th',{class:i==2?'r':'',text:x})));tb.append(h);
@@ -250,6 +267,42 @@ function render(){
    if(s.status==='trialing'&&s.cancelAt)st[0]='Cancelled, trial ends '+dshort(s.trialEnd),st[1]='';
    tr.append(el('td',{text:s.created?dlong(s.created):'–'}),el('td',{text:s.who||'–'}),el('td',{text:(s.plan==='yearly'?'Yearly ':'Monthly ')+(s.cents!=null?eur(s.cents):'')}));const td=el('td');td.append(el('span',{class:'pill '+st[1],text:st[0]}));tr.append(td);tb.append(tr)});stb.append(tb)}
 }
+// --- everyone who signed up
+const cat=a=>{const s=a.sub;if(!s)return'free';if(s.status==='trialing')return'trial';if(['active','past_due'].includes(s.status))return'paying';return'ended'};
+const planText=a=>{const s=a.sub;if(!s)return['Free',''];const P=s.plan==='yearly'?'Yearly':'Monthly';
+ if(s.status==='trialing')return[s.cancelAt?'Trial, cancelled':'Trial until '+dshort(s.trialEnd),s.cancelAt?'':'y'];
+ if(s.status==='active')return[s.cancelAt?P+', ends '+dshort(s.cancelAt):P,'y'];
+ if(s.status==='past_due')return[P+', card failing','bad'];
+ return['Free (Premium ended)','']};
+const howText=a=>a.google&&a.password?'Google + password':a.google?'Google':'Email';
+const FL=[['all','All'],['free','Free'],['trial','On trial'],['paying','Paying'],['ended','Premium ended']];
+function peopleRows(){const q=$('pplQ').value.trim().toLowerCase();
+ return D.accounts.filter(a=>(a.created||0)>=pplStart).filter(a=>!q||(a.email||'').includes(q)).sort((a,b)=>(b.created||0)-(a.created||0))}
+function renderPeople(){
+ const base=peopleRows();const counts={all:base.length};base.forEach(a=>{const c=cat(a);counts[c]=(counts[c]||0)+1});
+ const F=$('pplF');F.textContent='';FL.forEach(([k,l])=>{const b=el('button',{type:'button','data-f':k,'aria-pressed':String(pplF===k)});b.append(l,el('span',{text:n0(counts[k]||0)}));F.append(b)});
+ const rows=base.filter(a=>pplF==='all'||cat(a)===pplF);
+ const q=$('pplQ').value.trim();
+ $('pplSub').textContent=`${n0(rows.length)} ${rows.length===1?'account':'accounts'} ${range?`signed up in the last ${range} days`:'since launch'}${q?` matching "${q}"`:''}, newest first.`;
+ const T=$('pplTable');T.textContent='';
+ if(!rows.length){T.append(el('div',{class:'empty',text:q?'No accounts match that search.':'Nobody in this group yet.'}));$('pplMore').hidden=true;return}
+ const tb=el('table',{class:'ppl'});const h=el('tr');['Email','Signed up','How','Plan'].forEach(x=>h.append(el('th',{text:x})));tb.append(h);
+ rows.slice(0,pplN).forEach(a=>{const tr=el('tr');const [pt,pc]=planText(a);
+  tr.append(el('td',{class:'e',text:a.email||'–'}),el('td',{text:a.created?dshort(a.created)+', '+new Date(a.created).toLocaleTimeString('en-IE',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}):'–'}),el('td',{text:howText(a)}));
+  const td=el('td');td.append(el('span',{class:'pill '+pc,text:pt}));tr.append(td);tb.append(tr)});
+ T.append(tb);const left=rows.length-pplN;$('pplMore').hidden=left<=0;$('pplMore').textContent=`Show ${n0(Math.min(50,left))} more`;
+}
+$('pplF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pplF=b.dataset.f;pplN=50;renderPeople()});
+$('pplQ').addEventListener('input',()=>{pplN=50;if(D)renderPeople()});
+$('pplMore').addEventListener('click',()=>{pplN+=50;renderPeople()});
+// The list as shown (filter and search applied), as a spreadsheet file. Cells that start like a formula are made plain text.
+$('pplCsv').addEventListener('click',()=>{if(!D)return;
+ const rows=peopleRows().filter(a=>pplF==='all'||cat(a)===pplF);
+ const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+ const day=t=>t?new Date(t).toLocaleString('en-CA',{timeZone:TZ,hour12:false}).replace(',',''):'';
+ const lines=[['email','signed_up','how','plan','trial_ends','renews_or_ends'].join(',')].concat(rows.map(a=>[a.email,day(a.created),howText(a),planText(a)[0],a.sub&&a.sub.status==='trialing'?day(a.sub.trialEnd):'',a.sub?day(a.sub.cancelAt||a.sub.periodEnd):''].map(cell).join(',')));
+ const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=el('a',{href:url,download:'sixty-forty-accounts-'+dkey(Date.now())+'.csv'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)});
 $('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.d;[...$('range').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(D)render()});
 $('reload').addEventListener('click',load);
 setInterval(()=>{if(!document.hidden)load()},120e3);
