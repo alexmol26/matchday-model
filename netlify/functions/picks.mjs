@@ -1,4 +1,4 @@
-// Picks game, for subscribers and the free trial. GET: games, your points and picks. POST {fid, choice}: make a pick.
+// Picks game, for every account (free or paid). GET: games, your points and picks. POST {fid, choice}: make a pick.
 import { loadSections } from '../lib/sections.mjs';
 import { json } from '../lib/auth.mjs';
 import { pstore, player as who, blank, games, settle, view, todayCount, DAILY_PICKS } from '../lib/picks.mjs';
@@ -7,13 +7,13 @@ export default async (req) => {
   const st = pstore(); const now = Date.now();
   const { id, signedIn } = await who(req); let player = id ? await st.get('p/' + id, { type: 'json' }) : null;
   if (player && settle(player, secs, now)) await st.setJSON('p/' + id, player);
-  // Only members get the games list: the points on offer would give the model's chances away.
+  // Only signed-in accounts get the games list: the points on offer would give the model's chances away.
   const list = id ? games(secs, now) : [];
   const out = (extra = {}, status = 200) => json({ daily: DAILY_PICKS, signedIn, member: !!id, me: view(player, now), games: list.map(({ t, ...g }) => g), ...extra }, status);
   if (req.method === 'GET') return out();
   if (req.method !== 'POST') return json({ error: 'Use GET or POST' }, 405);
-  if (!signedIn) return out({ error: 'Create an account and start your free trial to play.', signin: true }, 401);
-  if (!id) return out({ error: 'Start your free trial to play.', subscribe: true }, 403);
+  if (!signedIn) return out({ error: 'Create a free account to play.', signin: true }, 401);
+  if (!id) return out({ error: 'Create a free account to play.', subscribe: true }, 403);
   let b; try { b = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
   const g = list.find((x) => x.fid === b.fid);
   const choice = Number(b.choice);

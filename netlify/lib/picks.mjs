@@ -3,7 +3,7 @@
 // so a 70% favourite pays 14 and a 10% outsider pays 100. On average every pick is worth about
 // 10 points whatever you choose, so beating the average means you picked better than the odds.
 import { getStore } from '@netlify/blobs';
-import { current, tierOf } from './users.mjs';
+import { current } from './users.mjs';
 export const DAILY_PICKS = 5;
 export const BASE = 10;
 export const MIN_REWARD = 11, MAX_REWARD = 200;
@@ -15,7 +15,7 @@ export const kickoff = (f) => Date.parse(f.date + 'T' + (f.time || '12:00') + ':
 export const fid = (sport, code, f) => [sport, code, f.date, f.h, f.a].join('|');
 
 // Players are accounts on the trial or a subscription. Returns {id, signedIn}: id is null for anyone else.
-export async function player(req) { const u = await current(req); return { id: u && tierOf(u) === 'premium' ? u.id : null, signedIn: !!u }; }
+export async function player(req) { const u = await current(req); return { id: u ? u.id : null, signedIn: !!u }; } // any account, free or paid, can play
 export const blank = (id) => ({ id, created: Date.now(), tokens: 0, picks: [], unlocks: [] });
 
 // Every upcoming game players can pick (not started, within 7 days).

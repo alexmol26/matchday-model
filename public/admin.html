@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · Sixty Forty</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Sixty Forty owner dashboard (private, admin accounts only): how many accounts have been made, new sign-ups per day, paying subscribers, free trials, monthly and yearly plans, cancellations, trial-to-paid rate, money taken from Stripe, monthly recurring revenue, recent payments and subscriptions. Black and yellow.">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#111;--card2:#161616;--bd:#262626;--grid:#222;--ink:#f5f5f2;--mute:#a3a39b;--y:#ffd400;--ydim:#ffd40026;--bad:#ff6b5e;--hf:'Barlow Condensed',system-ui,sans-serif;--bf:'Barlow',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--bf)}
+a{color:var(--y)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--bd);position:sticky;top:0;background:#000d;backdrop-filter:blur(10px);z-index:5}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:800 24px var(--hf)}
+.brand svg{width:34px;height:34px}.brand i{color:var(--y);font-style:normal}
+.tag{font:700 12px var(--bf);letter-spacing:.06em;text-transform:uppercase;background:var(--y);color:#000;border-radius:99px;padding:3px 10px}
+.hdr{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px}
+.mode{border:1px solid var(--bd);border-radius:99px;padding:3px 10px;font-weight:600;color:var(--ink);white-space:nowrap}
+.mode.live::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);margin-right:6px;vertical-align:0}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--bd);color:var(--ink);border-radius:99px;min-height:34px;padding:0 14px}
+.ghost:hover{border-color:var(--y)}
+h1{font:800 clamp(38px,5vw,56px)/1 var(--hf);margin:34px 0 6px;letter-spacing:-.01em}
+h1 span{color:var(--y)}
+.lede{color:var(--mute);margin:0 0 22px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px}
+.chips button{min-height:36px;padding:0 16px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#000}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.kpi.hero{background:linear-gradient(160deg,#1f1a00,var(--card) 70%);border-color:#4d4000}
+.kpi h2{margin:0;font:600 13px var(--bf);color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font:800 46px/1.05 var(--hf);margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.kpi.hero .v{color:var(--y)}
+.kpi .s{color:var(--mute);font-size:13px}.kpi .s b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px}
+.card h3{margin:0;font:800 24px var(--hf)}
+.card .sub{color:var(--mute);font-size:13px;margin:2px 0 14px}
+.chart{position:relative;height:240px;display:grid;grid-template-columns:44px 1fr;grid-template-rows:minmax(0,1fr) auto;gap:0 8px}
+.yax{position:relative;font-size:11px;color:var(--mute);text-align:right}
+.yax span{position:absolute;right:0;transform:translateY(-50%)}
+.plot{position:relative;border-bottom:1px solid #3a3a3a}
+.gl{position:absolute;left:0;right:0;border-top:1px dashed var(--grid)}
+.bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2px}
+.bars .b{flex:1;min-width:1px;height:100%;display:flex;align-items:flex-end;outline:none}
+.bars .b i{display:block;width:100%;background:var(--y);border-radius:4px 4px 0 0;min-height:0}
+.bars .b.zero i{background:none}
+.bars .b:hover i,.bars .b:focus-visible i{background:#fff27a;box-shadow:0 0 0 2px #000,0 0 0 3px var(--y)}
+.xax{grid-column:2;display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--y);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--mute);z-index:9;white-space:nowrap}
+.tip b{display:block;color:var(--ink);font-size:15px}
+.tip[hidden]{display:none}
+details{margin-top:12px;font-size:13px;color:var(--mute)}
+summary{cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--bd)}
+td{padding:8px;border-bottom:1px solid #1d1d1d}
+td.r,th.r{text-align:right}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.row .lab{font-weight:600}.row .lab small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.row .num{font:800 28px var(--hf);font-variant-numeric:tabular-nums}
+.meter{grid-column:1/-1;height:8px;border-radius:99px;background:#1f1f1f;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--y);border-radius:99px}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid var(--bd)}
+.pill.y{background:var(--y);color:#000;border-color:var(--y)}
+.pill.bad{color:var(--bad);border-color:#5a2a25}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+.warn{background:#1f1a00;border:1px solid #4d4000;color:var(--ink);border-radius:14px;padding:12px 16px;margin:0 0 14px;font-size:14px}
+.gate{max-width:560px;margin:60px auto;text-align:center}
+.gate .card{padding:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;background:var(--y);color:#000;font-weight:700;text-decoration:none;border:0}
+ol.steps{text-align:left;color:var(--mute);padding-left:20px}ol.steps b{color:var(--ink)}
+code{background:#1d1d1d;border:1px solid var(--bd);border-radius:6px;padding:1px 6px;color:var(--y)}
+.foot{color:var(--mute);font-size:12.5px;margin:22px 0 40px;max-width:80ch}
+.loading{opacity:.55;transition:opacity .2s}
+.kpi .s{min-height:2.6em}
+@media(max-width:600px){.tag{display:none}.hdr{gap:8px}.mode,.ghost{white-space:nowrap}header .wrap{gap:10px}.kpis{grid-template-columns:1fr 1fr}.kpi{padding:14px}.kpi .v{font-size:34px}.chart{height:200px}.hdr .when{display:none}h1{margin-top:24px}}
+</style>
+</head><body>
+<header><div class="wrap">
+ <a class="brand" href="/" aria-label="Sixty Forty home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#000" stroke="#333" stroke-width="3"/><g transform="translate(12 12) scale(.76)"><path d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z" fill="#fff"/><path d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z" fill="#ffd400"/></g></svg><span>sixty<i>/</i>forty</span></a>
+ <span class="tag">Dashboard</span>
+ <div class="hdr"><span class="when" id="when"></span><span class="mode" id="mode" hidden></span><button class="ghost" id="reload" type="button">Refresh</button></div>
+</div></header>
+<main class="wrap" id="main">
+ <div id="gate"></div>
+ <section id="dash" hidden>
+  <h1>How Sixty Forty is <span>doing</span></h1>
+  <p class="lede" id="lede"></p>
+  <div id="warn"></div>
+  <div class="chips" id="range" role="group" aria-label="Time range">
+   <button type="button" data-d="7" aria-pressed="false">Last 7 days</button>
+   <button type="button" data-d="30" aria-pressed="true">Last 30 days</button>
+   <button type="button" data-d="90" aria-pressed="false">Last 90 days</button>
+   <button type="button" data-d="0" aria-pressed="false">All time</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+   <div class="card"><h3>New accounts</h3><p class="sub" id="accSub"></p><div id="accChart"></div></div>
+   <div class="card"><h3>Money taken</h3><p class="sub" id="moneySub"></p><div id="moneyChart"></div></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3>Subscriptions right now</h3><p class="sub">Everyone with a Premium plan or trial, from Stripe.</p><div class="rows" id="subRows"></div></div>
+   <div class="card"><h3>Accounts right now</h3><p class="sub">Everyone who has signed up, free or Premium.</p><div class="rows" id="accRows"></div></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3>Latest payments</h3><p class="sub">The 12 most recent card payments.</p><div id="payTable"></div></div>
+   <div class="card"><h3>Latest subscriptions</h3><p class="sub">The 12 most recently started trials and plans.</p><div id="subTable"></div></div>
+  </div>
+  <p class="foot">Money is what customers paid on Stripe, less refunds, before Stripe's fees and any VAT (with Stripe Managed Payments, Stripe takes those out before paying you; your payouts are in the Stripe dashboard). Monthly recurring is every paying plan counted per month (a yearly plan counts as a twelfth). Deleted accounts aren't counted. Times are Irish time.</p>
+ </section>
+</main>
+<div class="tip" id="tip" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,attrs={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else n.setAttribute(k,v)}for(const c of kids)if(c!=null)n.append(c);return n};
+const DAY=864e5,TZ='Europe/Dublin';
+const dkey=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:TZ});
+const dshort=t=>new Date(t).toLocaleDateString('en-IE',{timeZone:TZ,day:'numeric',month:'short'});
+const dlong=t=>new Date(t).toLocaleDateString('en-IE',{timeZone:TZ,weekday:'short',day:'numeric',month:'short'});
+const eur=c=>'€'+(c/100).toLocaleString('en-IE',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const eur0=c=>'€'+Math.round(c/100).toLocaleString('en-IE');
+const n0=n=>n.toLocaleString('en-IE');
+const LIVE=s=>['trialing','active','past_due'].includes(s);
+let D=null,range=30;
+
+function gate(kind,msg){
+ $('dash').hidden=true;const g=$('gate');g.textContent='';
+ const c=el('div',{class:'card'});
+ if(kind==='signin'){c.append(el('h1',{text:'Sign in first',style:'font-size:40px;margin:0 0 8px'}),el('p',{class:'lede',text:'The dashboard is only for the site owner. Sign in with your admin account, then come back to this page.'}),el('a',{class:'btn',href:'/account.html',text:'Sign in'}))}
+ else if(kind==='setup'){c.append(el('h1',{text:'One setting to add',style:'font-size:40px;margin:0 0 8px'}),el('p',{class:'lede',text:'The dashboard needs to know which account is yours.'}));
+  const ol=el('ol',{class:'steps'});
+  [['In Netlify, open ','Project configuration > Environment variables'],['Add a variable called ','ADMIN_EMAILS'],['Set its value to ','the email you sign in to Sixty Forty with'],['Then ','Deploys > Trigger deploy',' so the site picks it up']].forEach(([a,b,c2])=>{const li=el('li');li.append(a,el('b',{text:b}),c2||'');ol.append(li)});
+  c.append(ol)}
+ else{c.append(el('h1',{text:'Not your dashboard',style:'font-size:40px;margin:0 0 8px'}),el('p',{class:'lede',text:msg||'This account is not on the admin list.'}),el('a',{class:'btn',href:'/account.html',text:'Switch account'}))}
+ g.append(el('div',{class:'gate'},c));
+}
+
+async function load(){
+ $('main').classList.add('loading');
+ try{
+  const r=await fetch('/api/admin',{credentials:'same-origin'});const j=await r.json().catch(()=>({}));
+  if(!r.ok){gate(j.error||'forbidden',j.message);return}
+  D=j;$('gate').textContent='';$('dash').hidden=false;render();
+ }catch(e){gate('other','The dashboard could not load. Check your connection and press Refresh.')}
+ finally{$('main').classList.remove('loading')}
+}
+
+// Bins for the chosen range: days, or weeks when the span is long.
+function bins(from,to){
+ const span=(to-from)/DAY;const step=span>120?7:1;const out=[];
+ let t=from;while(t<=to){out.push({t,key:dkey(t),end:t+step*DAY,v:0});t+=step*DAY}
+ return {out,step};
+}
+function chart(host,rows,fmt,label,floor){
+ host.textContent='';
+ const max=Math.max(floor||1,...rows.map(r=>r.v));const nice=niceMax(max);
+ const wrap=el('div',{class:'chart'});const yax=el('div',{class:'yax','aria-hidden':'true'});const plot=el('div',{class:'plot'});
+ [0,.5,1].forEach(f=>{const g=el('div',{class:'gl',style:`top:${(1-f)*100}%`});if(f>0)plot.append(g);yax.append(el('span',{text:fmt(nice*f,true),style:`top:${(1-f)*100}%`}))});
+ const bars=el('div',{class:'bars',role:'list','aria-label':label});
+ rows.forEach(r=>{const b=el('div',{class:'b'+(r.v?'':' zero'),role:'listitem',tabindex:'0','aria-label':`${r.lab}: ${fmt(r.v)}`});
+  b.append(el('i',{style:`height:${r.v/nice*100}%`}));
+  const show=e=>{const t=$('tip');t.textContent='';t.append(el('b',{text:fmt(r.v)}),r.lab);t.hidden=false;const bx=b.getBoundingClientRect();const x=e&&e.clientX?e.clientX:bx.left+bx.width/2;t.style.left=Math.min(innerWidth-t.offsetWidth-8,Math.max(8,x-t.offsetWidth/2))+'px';t.style.top=(bx.top+bx.height*(1-r.v/nice)-t.offsetHeight-10)+'px'};
+  b.addEventListener('pointermove',show);b.addEventListener('focus',()=>show());b.addEventListener('pointerleave',()=>$('tip').hidden=true);b.addEventListener('blur',()=>$('tip').hidden=true);
+  bars.append(b)});
+ plot.append(bars);wrap.append(yax,plot);
+ const xa=el('div',{class:'xax','aria-hidden':'true'});const L=rows.length;[0,Math.floor(L/2),L-1].filter((v,i,a)=>a.indexOf(v)===i).forEach(i=>xa.append(el('span',{text:rows[i].short})));
+ wrap.append(xa);host.append(wrap);
+ // Same numbers as a table, for screen readers and anyone who prefers it.
+ const det=el('details');det.append(el('summary',{text:'Show as a table'}));const tb=el('table');const th=el('tr');th.append(el('th',{text:'When'}),el('th',{class:'r',text:label}));tb.append(th);
+ rows.slice().reverse().forEach(r=>{const tr=el('tr');tr.append(el('td',{text:r.lab}),el('td',{class:'r',text:fmt(r.v)}));tb.append(tr)});det.append(tb);host.append(det);
+}
+function niceMax(m){const p=Math.pow(10,Math.floor(Math.log10(m)));for(const k of[1,2,4,6,8,10])if(k*p>=m&&(k*p)%2===0)return k*p;return 10*p}
+
+function kpi(title,value,sub,hero){const k=el('div',{class:'kpi'+(hero?' hero':'')});k.append(el('h2',{text:title}),el('div',{class:'v',text:value}));const s=el('div',{class:'s'});sub.forEach(x=>s.append(typeof x==='string'?x:el('b',{text:x.b})));k.append(s);return k}
+function meterRow(lab,small,num,share){const r=el('div',{class:'row'});const l=el('div',{class:'lab',text:lab});if(small)l.append(el('small',{text:small}));r.append(l,el('div',{class:'num',text:num}));const m=el('div',{class:'meter'});m.append(el('i',{style:`width:${Math.round(Math.max(0,Math.min(1,share))*100)}%`}));r.append(m);return r}
+
+function render(){
+ const now=D.updated;const from=range?now-(range-1)*DAY:Math.min(now-29*DAY,...D.accounts.map(a=>a.created||now),...(D.payments||[]).map(p=>p.t||now));
+ const start=new Date(dkey(from)+'T00:00:00').getTime();
+ $('when').textContent='Updated '+new Date(now).toLocaleTimeString('en-IE',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+ const mode=$('mode');mode.hidden=false;mode.className='mode '+D.mode;mode.textContent=D.mode==='live'?'Live':D.mode==='test'?'Test mode':'Payments off';
+ const w=$('warn');w.textContent='';
+ if(D.mode==='off')w.append(el('div',{class:'warn',text:"Payments aren't switched on yet (no Stripe key in Netlify), so subscriptions come from the site's own records and money can't be shown."}));
+ (D.errors||[]).forEach(e=>w.append(el('div',{class:'warn',text:`Couldn't read ${e.what} from Stripe (${String(e.msg||'').replace(/\.$/,'')}). `+(e.what==='subscriptions'?'Subscriptions below come from the site\'s own records instead. ':'Money can\'t be shown until this works. ')+'If the Stripe key is a restricted one, it needs Read access to Charges and Subscriptions.'})));
+
+ const A=D.accounts,S=D.subs||[],P=(D.payments||[]).filter(p=>p.cur==='eur'||!p.cur);
+ const other=(D.payments||[]).length-P.length;
+ const inR=t=>t&&t>=start&&t<=now+60e3;
+ const paid=P.filter(p=>p.ok);const net=p=>p.cents-p.refunded;
+ const money=paid.reduce((a,p)=>a+net(p),0),moneyR=paid.filter(p=>inR(p.t)).reduce((a,p)=>a+net(p),0);
+ const live=S.filter(s=>LIVE(s.status));const paying=live.filter(s=>s.status!=='trialing');const trials=live.filter(s=>s.status==='trialing');
+ const soon=trials.filter(s=>s.trialEnd&&s.trialEnd-now<7*DAY&&!s.cancelAt);
+ const mrr=paying.filter(s=>!s.cancelAt||s.cancelAt>now).reduce((a,s)=>a+(s.plan==='yearly'?(s.cents||0)/12:(s.cents||0)),0);
+ const done=S.filter(s=>s.trialEnd&&s.trialEnd<now);const conv=done.filter(s=>['active','past_due'].includes(s.status)||(s.endedAt&&s.endedAt>s.trialEnd+DAY));
+ const newA=A.filter(a=>inR(a.created)).length;
+ const rl=range?`in the last ${range} days`:'since launch';
+ const pl=(n,one,many)=>n0(n)+' '+(n===1?one:many);
+ $('lede').textContent=`${pl(A.length,'account','accounts')}, ${n0(paying.length)} paying and ${n0(trials.length)} on a free trial.`;
+
+ const K=$('kpis');K.textContent='';
+ K.append(
+  kpi('Accounts',n0(A.length),[{b:'+'+n0(newA)},' '+rl],true),
+  kpi('Paying subscribers',n0(paying.length),[{b:n0(paying.filter(s=>s.plan==='monthly').length)},' monthly · ',{b:n0(paying.filter(s=>s.plan==='yearly').length)},' yearly']),
+  kpi('On free trial',n0(trials.length),[{b:n0(soon.length)},' end in the next 7 days']),
+  kpi('Money taken',D.payments?eur0(moneyR):'–',D.payments?[rl+' · ',{b:eur0(money)},' all time']:['Needs the Stripe connection'],true),
+  kpi('Monthly recurring',eur0(mrr),[{b:eur0(mrr*12)},' a year at this rate']),
+  kpi('Trial to paid',done.length?Math.round(conv.length/done.length*100)+'%':'–',done.length?[{b:n0(conv.length)},' of ',{b:n0(done.length)},' finished trials']:['No trials have finished yet'])
+ );
+
+ const {out,step}=bins(start,now);const idx=t=>{const i=Math.floor((t-start)/(step*DAY));return i>=0&&i<out.length?i:-1};
+ const lab=b=>step===1?dlong(b.t):'Week of '+dshort(b.t);
+ const accB=out.map(b=>({...b,v:0,lab:lab(b),short:dshort(b.t)}));A.forEach(a=>{const i=idx(a.created);if(i>=0)accB[i].v++});
+ const monB=out.map(b=>({...b,v:0,lab:lab(b),short:dshort(b.t)}));paid.forEach(p=>{const i=idx(p.t);if(i>=0)monB[i].v+=net(p)});
+ $('accSub').textContent=`${pl(newA,'sign-up','sign-ups')} ${rl}, ${step===1?'per day':'per week'}.`;
+ chart($('accChart'),accB,(v,ax)=>ax?n0(Math.round(v)):n0(v)+(v===1?' account':' accounts'),'New accounts',4);
+ if(D.payments){$('moneySub').textContent=`${eur(moneyR)} ${rl}, ${step===1?'per day':'per week'}, less refunds.`+(other?` ${other} payment(s) in other currencies not included.`:'');
+  chart($('moneyChart'),monB,(v,ax)=>ax?eur0(v):eur(v),'Money taken',2000)}
+ else{$('moneySub').textContent='';const mc=$('moneyChart');mc.textContent='';mc.append(el('div',{class:'empty',text:'Money appears here once Stripe is connected.'}))}
+
+ const SR=$('subRows');SR.textContent='';const tot=Math.max(1,S.length);
+ const cancelling=live.filter(s=>s.cancelAt);const failing=live.filter(s=>s.status==='past_due');const ended=S.filter(s=>!LIVE(s.status));
+ SR.append(
+  meterRow('Paying',`${n0(paying.filter(s=>s.plan==='monthly').length)} monthly, ${n0(paying.filter(s=>s.plan==='yearly').length)} yearly`,n0(paying.length),paying.length/tot),
+  meterRow('On free trial',soon.length?`${n0(soon.length)} end in the next 7 days, worth ${eur(soon.reduce((a,s)=>a+(s.cents||0),0))} if they stay`:'',n0(trials.length),trials.length/tot),
+  meterRow('Cancelling','Still have access until their period or trial ends',n0(cancelling.length),cancelling.length/tot),
+  meterRow('Card failing','Stripe is retrying the payment',n0(failing.length),failing.length/tot),
+  meterRow('Ended','Cancelled, refunded or never paid',n0(ended.length),ended.length/tot));
+ const AR=$('accRows');AR.textContent='';const at=Math.max(1,A.length);const free=A.filter(a=>!a.live).length;const g=A.filter(a=>a.google).length;
+ AR.append(
+  meterRow('Free accounts','No trial or plan right now',n0(free),free/at),
+  meterRow('Premium accounts','On a trial or paying',n0(A.length-free),(A.length-free)/at),
+  meterRow('Signed up with Google',`${n0(A.length-g)} with email and password`,n0(g),g/at),
+  meterRow('Ever tried Premium','Started a trial or plan at some point',n0(A.filter(a=>a.trialUsed).length),A.filter(a=>a.trialUsed).length/at));
+
+ const pt=$('payTable');pt.textContent='';const PL=(D.payments||[]).slice().sort((a,b)=>b.t-a.t).slice(0,12);
+ if(!PL.length)pt.append(el('div',{class:'empty',text:D.payments?'No payments yet. Trials are free for 7 days, so the first ones come after that.':'Payments appear here once Stripe is connected.'}));
+ else{const tb=el('table');const h=el('tr');['When','Who','Amount','Status'].forEach((x,i)=>h.append(el('th',{class:i==2?'r':'',text:x})));tb.append(h);
+  PL.forEach(p=>{const tr=el('tr');const st=!p.ok?['Failed','bad']:p.disputed?['Disputed','bad']:p.refunded>=p.cents?['Refunded','']:p.refunded?['Part refunded','']:['Paid','y'];
+   tr.append(el('td',{text:dlong(p.t)}),el('td',{text:p.who||'–'}),el('td',{class:'r',text:(p.cur&&p.cur!=='eur'?p.cur.toUpperCase()+' ':'')+eur(p.cents)}));const td=el('td');td.append(el('span',{class:'pill '+st[1],text:st[0]}));tr.append(td);tb.append(tr)});pt.append(tb)}
+ const stb=$('subTable');stb.textContent='';const SL=S.slice().sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,12);
+ if(!SL.length)stb.append(el('div',{class:'empty',text:'No trials or plans yet.'}));
+ else{const tb=el('table');const h=el('tr');['Started','Who','Plan','Status'].forEach(x=>h.append(el('th',{text:x})));tb.append(h);
+  SL.forEach(s=>{const tr=el('tr');const st=s.status==='trialing'?['Trial until '+dshort(s.trialEnd),'y']:s.status==='active'?[s.cancelAt?'Ends '+dshort(s.cancelAt):'Paying','y']:s.status==='past_due'?['Card failing','bad']:[s.status==='canceled'?'Cancelled':s.status.replace(/_/g,' '),''];
+   if(s.status==='trialing'&&s.cancelAt)st[0]='Cancelled, trial ends '+dshort(s.trialEnd),st[1]='';
+   tr.append(el('td',{text:s.created?dlong(s.created):'–'}),el('td',{text:s.who||'–'}),el('td',{text:(s.plan==='yearly'?'Yearly ':'Monthly ')+(s.cents!=null?eur(s.cents):'')}));const td=el('td');td.append(el('span',{class:'pill '+st[1],text:st[0]}));tr.append(td);tb.append(tr)});stb.append(tb)}
+}
+$('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.d;[...$('range').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(D)render()});
+$('reload').addEventListener('click',load);
+setInterval(()=>{if(!document.hidden)load()},120e3);
+load();
+</script>
+</body></html>

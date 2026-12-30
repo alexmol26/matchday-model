@@ -14,6 +14,9 @@ const DAY = 864e5;
 export const stripeKey = () => env('STRIPE_SECRET_KEY') || '';
 export const mailReady = () => !!(env('RESEND_API_KEY') && env('MAIL_FROM'));
 export const googleId = () => env('GOOGLE_CLIENT_ID') || null;
+// Owner accounts that may open the dashboard (/admin.html): the ADMIN_EMAILS setting, comma-separated.
+export const adminEmails = () => String(env('ADMIN_EMAILS') || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+export const isAdmin = (u) => !!(u && u.email && adminEmails().includes(u.email));
 const int = (k, d) => { const v = Math.round(Number(env(k))); return v > 0 ? v : d; };
 // Plans. The site creates the matching Stripe product and prices itself (see billing.mjs), so nothing needs setting up in Stripe first.
 export const PLANS = () => ({
