@@ -12,10 +12,17 @@ let cache = null; // { key, prices: {monthly, yearly}, portal }
 
 const lookupKey = (key, plan) => `sf_${key}_${plan.cents}`;
 
+// Stripe's tax code for "electronically supplied services" (a website subscription), used for VAT and Managed Payments.
+const TAX_CODE = 'txcd_10000000';
 async function ensureProduct() {
-  try { return await stripe('products/' + PRODUCT); } catch { /* not made yet */ }
+  let p = null;
+  try { p = await stripe('products/' + PRODUCT); } catch { /* not made yet */ }
+  if (p) {
+    if (!p.tax_code) { try { p = await stripe('products/' + PRODUCT, { tax_code: TAX_CODE }); } catch (e) { console.error('product tax code', e.message); } }
+    return p;
+  }
   try {
-    return await stripe('products', { id: PRODUCT, name: 'Sixty Forty', description: 'Every prediction in every sport we cover. Renews until you cancel.' });
+    return await stripe('products', { id: PRODUCT, name: 'Sixty Forty', description: 'Every prediction in every sport we cover. Renews until you cancel.', tax_code: TAX_CODE });
   } catch (e) {
     // Two first checkouts at once: the other one made it.
     return stripe('products/' + PRODUCT);
@@ -29,11 +36,18 @@ async function findPrice(lk) {
 
 async function ensurePrice(key, plan) {
   const lk = lookupKey(key, plan);
-  const found = await findPrice(lk); if (found) return found;
+  const found = await findPrice(lk);
+  if (found) {
+    // Prices include VAT (what members see is what they pay). Stripe lets this be set once on an older price.
+    if (!found.tax_behavior || found.tax_behavior === 'unspecified') {
+      try { return await stripe('prices/' + found.id, { tax_behavior: 'inclusive' }); } catch (e) { console.error('price tax behaviour', e.message); }
+    }
+    return found;
+  }
   try {
     return await stripe('prices', {
       product: PRODUCT, currency: 'eur', unit_amount: plan.cents, 'recurring[interval]': plan.interval,
-      lookup_key: lk, nickname: `${plan.name} ${(plan.cents / 100).toFixed(2)}`, 'metadata[app]': APP, 'metadata[plan]': key,
+      lookup_key: lk, tax_behavior: 'inclusive', nickname: `${plan.name} ${(plan.cents / 100).toFixed(2)}`, 'metadata[app]': APP, 'metadata[plan]': key,
     });
   } catch (e) {
     const again = await findPrice(lk); if (again) return again;
