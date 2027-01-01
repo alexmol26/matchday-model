@@ -348,18 +348,24 @@ const offT=r=>{const t=r.dt?new Date(r.dt):null;return t&&!isNaN(t)?t.toLocaleTi
 const stone=l=>l?Math.floor(l/14)+'st '+l%14+'lb':'';
 const HG={b:'blinkers',v:'visor',t:'tongue tie',h:'hood',p:'cheekpieces'};
 const gear=h=>h?(/^[bvthp]+$/i.test(h)?[...h.toLowerCase()].map(c=>HG[c]).join(', '):h):'';
-let meet=null;
+const OPEN=new Set(); // racecourses and races the visitor has opened, kept when the page redraws
+const opn=k=>`data-k="${esc(k)}"${OPEN.has(k)?' open':''}`;
 function runnerRow(u,top){
  const facts=[['Form',u.form],['Official rating',u.or],['Weight',stone(u.lbs)],['Age and sex',[u.age,u.sex].filter(Boolean).join('-year-old ')],['Draw',u.draw],['Last ran',u.days!=null?(u.days==1?'1 day ago':u.days+' days ago'):''],['Headgear',gear(u.hg)],['Trainer',u.tr],['Owner',u.own],['Sire',u.sire],['Dam',u.dam]].filter(f=>f[1]!=null&&f[1]!=='');
  return `<li><details><summary><span class="no" aria-label="Number ${esc(u.no)}">${esc(u.no)}</span><span class="who"><b>${esc(u.h)}</b>${top?' <span class="badge">Favourite</span>':''}<small>${esc([u.j,u.form&&('form '+u.form),u.or&&('rated '+u.or)].filter(Boolean).join(' · '))}</small></span><span class="pr"><b>${odds(u.p)}</b><small>${pc(u.p)}</small></span><span class="rb"><i style="width:${(u.p||0)*100}%"></i></span></summary><dl>${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl></details></li>`;
 }
-function raceSection(r,i){
+function raceSection(r){
  const f=r.runners[0],gone=r.dt&&new Date(r.dt)<new Date();
  const info=[r.pattern,r.cls,r.type,r.dist?r.dist.replace(/\.0$/,'')+' furlongs':'',r.going,r.surf=='AW'?'All-weather':r.surf,r.age,r.band?'rated '+r.band:'',r.prize?r.prize+' to the winner':'',r.runners.length+' runners'].filter(Boolean);
- return `<section class="racesec" id="race-${i}" aria-labelledby="race-h-${i}"><header><span class="offt">${esc(offT(r))}</span><div><h3 id="race-h-${i}">${esc(r.name)}</h3><small>${info.map(esc).join(' · ')}${gone?' · <b>Started, waiting for the result</b>':''}</small></div></header>
+ return `<details class="racesec" ${opn([r.date,r.course,r.dt||r.off,r.name].join('|'))}><summary><span class="offt">${esc(offT(r))}</span><div><h4>${esc(r.name)}</h4><small>${gone?'<b>Started, waiting for the result</b>':f?`Our favourite: <b>${esc(f.no)}. ${esc(f.h)}</b>, ${odds(f.p)}`:''}</small></div></summary>
+ <p class="small">${info.map(esc).join(' · ')}</p>
  ${f?`<div class="favbox"><span class="no">${esc(f.no)}</span><div><small>Our favourite</small><b>${esc(f.h)}</b></div><div class="pr"><small>Our odds</small><b>${odds(f.p)}</b><small>${pc(f.p)} chance</small></div></div>`:''}
  ${(r.notes||[]).length?`<div class="notes"><b>What stands out</b><ul>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
- <ol>${r.runners.map((u,k)=>runnerRow(u,k==0)).join('')}</ol>${(r.nr||[]).length?`<p class="small">Not running: ${esc(r.nr.join(', '))}</p>`:''}</section>`;
+ <ol>${r.runners.map((u,k)=>runnerRow(u,k==0)).join('')}</ol>${(r.nr||[]).length?`<p class="small">Not running: ${esc(r.nr.join(', '))}</p>`:''}</details>`;
+}
+function courseSection(d,c,R){
+ const t=R.map(offT);
+ return `<details class="coursesec" ${opn(d+'|'+c)}><summary><div><h3>${esc(c)}</h3><small>${/^IRE/i.test(R[0].region||'')?'Ireland':'UK'} · ${R.length} ${R.length==1?'race':'races'} · ${esc(t[0])}${R.length>1?' to '+esc(t[t.length-1]):''}</small></div></summary>${R.map(raceSection).join('')}</details>`;
 }
 function renderRacing(s){
  $('chips').innerHTML='';$('secTitle').textContent='Horse racing: UK and Ireland';
@@ -367,19 +373,18 @@ function renderRacing(s){
  const up=s.upcoming||[];
  $('secNote').textContent=`${up.length+(s.locked||0)} races today and tomorrow. Updated ${dShort(s.updated)}, ${new Date(s.updated).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Dublin'})}. Times are Irish time.`;
  if(!full())return gatePanel(up.length+(s.locked||0),'races are');
- // one racecourse at a time, every race on its card in full
- const key=r=>r.date+'|'+r.course,keys=[...new Set(up.map(key))],days=[...new Set(up.map(r=>r.date))];
- if(!keys.includes(meet))meet=keys[0]||null;
- const M=up.filter(r=>key(r)==meet);
- $('list').innerHTML=!M.length?'<div class="empty">No UK or Irish racecards for today or tomorrow yet.</div>'
-  :days.map(d=>`<div class="meetday"><b>${esc(dLong(d))}</b><div class="chips" role="group" aria-label="Racecourses, ${esc(dLong(d))}">${keys.filter(k=>k.startsWith(d+'|')).map(k=>`<button type="button" data-meet="${esc(k)}" aria-pressed="${k==meet}">${esc(k.slice(11))}</button>`).join('')}</div></div>`).join('')
-  +`<div class="day">${esc(M[0].course)}, ${esc(dLong(M[0].date))}</div><nav class="times" aria-label="Race times">${M.map((r,i)=>`<a href="#race-${i}" data-race="${i}">${esc(offT(r))}</a>`).join('')}</nav><p class="small">Tap a runner for its full details. Our odds are our own win chances written as odds. They are not bookmaker prices.</p>`
-  +M.map(raceSection).join('');
+ // one section per day, one per racecourse inside it (A to Z), then every race in time order
+ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Dublin'}),days=[...new Set(up.map(r=>r.date))];
+ const dayName=d=>d==today?'Today':d>today?'Tomorrow':'Earlier';
+ $('list').innerHTML=!up.length?'<div class="empty">No UK or Irish racecards for today or tomorrow yet.</div>'
+  :(days.length>1?`<nav class="times" aria-label="Race days">${days.map(d=>`<a href="#day-${d}" data-day="${d}">${dayName(d)}</a>`).join('')}</nav>`:'')
+  +'<p class="small">Tap a racecourse, then a race, then a runner for its full details. Our odds are our own win chances written as odds. They are not bookmaker prices.</p>'
+  +days.map(d=>{const R=up.filter(r=>r.date==d),C=[...new Set(R.map(r=>r.course))].sort((a,b)=>a.localeCompare(b));
+   return `<section class="dayse" id="day-${d}" aria-labelledby="dh-${d}"><h2 id="dh-${d}">${dayName(d)} <small>${esc(dLong(d))} · ${C.length} ${C.length==1?'racecourse':'racecourses'}, ${R.length} ${R.length==1?'race':'races'}</small></h2>${C.map(c=>courseSection(d,c,R.filter(r=>r.course==c))).join('')}</section>`}).join('');
  $('locked').innerHTML='';
 }
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-meet]'),a=e.target.closest('[data-race]');
- if(b){meet=b.dataset.meet;renderList();[...$('list').querySelectorAll('[data-meet]')].find(x=>x.dataset.meet==meet)?.focus({preventScroll:true})}
- if(a){e.preventDefault();$('race-'+a.dataset.race).scrollIntoView()}});
+$('list').addEventListener('click',e=>{const a=e.target.closest('[data-day]');if(a){e.preventDefault();$('day-'+a.dataset.day).scrollIntoView()}});
+$('list').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 /* --- track record --- */
 function renderRecord(){
  const s=sec();
