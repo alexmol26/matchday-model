@@ -12,7 +12,7 @@
 <div class="notice" id="notice" hidden><span id="noticeText"></span><button type="button" id="noticeX" aria-label="Hide this message">×</button></div>
 <header class="top"><div class="wrap">
  <a class="brand" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="lg-bg" width="100" height="100" rx="22"/><g transform="translate(12 12) scale(.76)"><path class="lg-b" d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z"/><path class="lg-a" d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z"/><path class="lg-s" d="M50 12 V50 L72.3 80.7" fill="none" stroke-width="5" stroke-linejoin="round"/></g></svg><span>sixty<i>/</i>forty</span></a>
- <nav aria-label="Main"><a href="#free">Free picks</a><a href="#predictions">Predictions</a><a href="/polymarket.html">Polymarket</a><a href="#calls">Results</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></nav>
+ <nav aria-label="Main"><a href="#specials">Special picks</a><a href="#free">Free picks</a><a href="#predictions">Predictions</a><a href="/polymarket.html">Polymarket</a><a href="#calls">Results</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></nav>
  <div class="hdr-cta"><button class="signin" type="button" data-auth="signin" id="hdrSignin">Sign in</button><a class="signin" href="/account.html" id="hdrAcct" hidden>Your account</a><span class="cta-stack"><button class="btn sm" type="button" data-auth="signup" data-intent="free" id="hdrGo">Join free <span class="ar" aria-hidden="true">→</span></button><span class="tagline" id="hdrTag">No card needed</span></span></div>
 </div></header>
 
@@ -35,6 +35,13 @@
   <div class="stepcard"><span class="badge">Premium</span><h3>All the detail</h3><p>Predicted scores, goals, margins, how we got each one and horse racing. Try it free for 7 days.</p></div>
  </div>
  <div class="after"><button class="btn" type="button" data-auth="signup" data-intent="free">Join free <span class="ar" aria-hidden="true">→</span></button><span class="small">No card needed · 18+ only</span></div>
+</div></section>
+
+<section class="band" id="specials" hidden><div class="wrap">
+ <h2>Special picks</h2>
+ <p class="sub" id="spSub"></p>
+ <div id="spList"></div>
+ <div id="spPast"></div>
 </div></section>
 
 <section class="band appband" id="free"><div class="wrap">
@@ -78,7 +85,7 @@
    <p class="lede">Everything in the free account, plus all the detail for every game.</p>
    <div class="plans" id="plans" role="radiogroup" aria-label="Choose a plan"></div>
    <p class="then" id="offerThen"></p>
-   <ul class="incl"><li>Predicted scores and how we got each prediction</li><li>Expected goals, over 2.5 goals, both teams to score, margins and total points</li><li>A confidence rating for every game, checked against past results</li><li>Bookmaker and Polymarket prices on every card</li><li id="raceLine">UK and Irish horse racing with a chance for every runner</li></ul>
+   <ul class="incl"><li>Special picks every day: our best pick and the outsiders we fancy in each sport, with the reasons</li><li>Predicted scores and how we got each prediction</li><li>Expected goals, over 2.5 goals, both teams to score, margins and total points</li><li>A confidence rating for every game, checked against past results</li><li>Bookmaker and Polymarket prices on every card</li><li id="raceLine">UK and Irish horse racing with a chance for every runner</li></ul>
    <div class="buy" id="buy"></div>
    <div class="checks"><span>Email reminder before you're charged</span><span>Cancel from your account</span><span>Secure checkout by Stripe</span></div>
   </div>
@@ -144,6 +151,7 @@
  <div class="faq">
   <details><summary>Does it actually work?</summary><p id="faqWork">It's about as accurate as the bookmakers, not magic. Every result is in the track record above, including the misses.</p></details>
   <details><summary>What do I get for free?</summary><p>Everyone gets three full free picks a day, the track record and every past result. With a free account (no card) you also see the win chances for every game in every sport, Polymarket's chances next to ours, and you can play the picks game. Premium adds predicted scores, goals and margins, how we got each prediction, the confidence check and horse racing.</p></details>
+  <details><summary>What are special picks?</summary><p>Each day we choose the pick we like best in every sport, and the outsiders we fancy at bigger odds. They come from our own win chances plus the facts: form, home and away record, meetings, rest, injury lists for the NFL, NBA and NHL, and how each horse has been running. We have no inside information. Outsiders lose far more often than they win, and every special pick stays on the record either way.</p></details>
   <details><summary>How does the Premium free trial work?</summary><p id="faqTrial">Create an account, choose monthly or yearly and add a card. For 7 days you get everything free. We email you before the trial ends. Cancel before then and you pay nothing; otherwise your plan starts and renews until you cancel. There is one free trial per person.</p></details>
   <details><summary>How do I cancel?</summary><p>Open your account and choose "Manage or cancel". It takes a couple of clicks. You keep access until the end of the time you've paid for, and you won't be charged again.</p></details>
   <details><summary>Monthly or yearly?</summary><p id="faqPlans">The predictions are the same. Monthly is €7.99 a month. Yearly is €49.99 once a year, which works out at €4.17 a month. You can switch from your account.</p></details>
@@ -166,7 +174,7 @@
 <footer class="band big"><div class="wrap">
  <div><a class="brand" href="/" style="margin:0 0 10px"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="lg-bg" width="100" height="100" rx="22"/><g transform="translate(12 12) scale(.76)"><path class="lg-b" d="M50 50 L50 12 A38 38 0 0 1 72.3 80.7 Z"/><path class="lg-a" d="M50 50 L50 12 A38 38 0 1 0 72.3 80.7 Z"/><path class="lg-s" d="M50 12 V50 L72.3 80.7" fill="none" stroke-width="5" stroke-linejoin="round"/></g></svg><span>sixty<i>/</i>forty</span></a><p>An independent sports statistics site. Not a bookmaker, takes no bets and has no betting partners. Predictions are for information and entertainment and are not guaranteed.</p></div>
  <div><h3>Sports</h3><a href="#football" data-sport="football">Football</a><a href="#nfl" data-sport="nfl">NFL</a><a href="#nba" data-sport="nba">NBA</a><a href="#nhl" data-sport="nhl">NHL</a><a href="#rugby" data-sport="rugby">Rugby</a><a href="#racing" data-sport="racing">Horse racing</a></div>
- <div><h3>Sixty Forty</h3><a href="#free">Free picks</a><a href="/polymarket.html">Polymarket</a><a href="#record">Track record</a><a href="#game">Picks game</a><a href="#pricing">Pricing</a><a href="/account.html">Your account</a></div>
+ <div><h3>Sixty Forty</h3><a href="#specials">Special picks</a><a href="#free">Free picks</a><a href="/polymarket.html">Polymarket</a><a href="#record">Track record</a><a href="#game">Picks game</a><a href="#pricing">Pricing</a><a href="/account.html">Your account</a></div>
  <div><h3>Policies</h3><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="#safe">Safer gambling</a><a href="https://gamblingcare.ie/get-help/">Get help</a></div>
  <div class="legal"><span>© 2026 Sixty Forty · 18+ only</span><span>Gambling can be addictive. Freephone 1800 459 459.</span></div>
 </div></footer>
@@ -310,7 +318,7 @@ function why(m,two){
  if(m.pmb&&m.p0)out.push(`<li>No bookmaker prices yet, so Polymarket's live prices are mixed in (${two?'70':'75'}% market, ${two?'30':'25'}% our ratings). Our ratings alone said ${pc(m.p0[0])}${two?'':' / '+pc(m.p0[1])} / ${pc(m.p0[2])}${m.score?', and the predicted score comes from our ratings':''}.</li>`);
  if(m.mb)out.push(`<li>This game's bookmaker prices are mixed in (${two?'70':'75'}% prices, ${two?'30':'25'}% our ratings). In our tests that mix was more accurate than either one on its own.</li>`);
  if(T&&T.n)out.push(`<li>Track record: the model's favourite won ${pc(T.hit)} of ${num(T.n)} ${esc(cn)} games tested this season${T.mhit!=null?` (bookmakers ${pc(T.mhit)})`:''}.</li>`);
- out.push(`<li>Not included: injuries, team news or weather${L&&L.odds?", unless the bookmakers' prices already reflect them":''}.</li>`);
+ out.push(`<li>Not included in the chance: injuries, team news or weather${L&&L.odds?", unless the bookmakers' prices already reflect them":''}.</li>`);
  return `<div class="bub" hidden><b>How we got this</b><ul>${out.join('')}</ul></div>`;
 }
 const SPN2={football:'football',nfl:'NFL',nba:'NBA',nhl:'NHL',rugby:'rugby'};
@@ -328,7 +336,7 @@ function card(m,two){
  const ps=m.score?`<div class="ps"><span>Predicted score</span><b>${esc(m.h)} ${m.score[0]} – ${m.score[1]} ${esc(m.a)}</b></div>`:'';
  const dl='<dl>'+(two?`<div><dt>Margin</dt><dd>${m.margin>0?'+':''}${m.margin}</dd></div><div><dt>Total points</dt><dd>${m.total}</dd></div><div><dt>Start</dt><dd>${esc(k||'TBC')}</dd></div>`
   :`<div><dt>Exp. goals</dt><dd>${m.xg[0].toFixed(1)} – ${m.xg[1].toFixed(1)}</dd></div><div><dt>Over 2.5</dt><dd>${pc(m.o25)}</dd></div><div><dt>Both score</dt><dd>${pc(m.btts)}</dd></div><div><dt>Kick-off</dt><dd>${esc(k||'TBC')}</dd></div>`)+'</dl>';
- return `<article class="m"><div class="row"><span>${esc(m.lg)}</span><span>${esc(m.round||k)}</span></div><div class="tm"><span>${esc(m.h)}</span><em>v</em><span>${esc(m.a)}</span><button class="info" type="button" aria-expanded="false" aria-label="How we got this prediction">i</button></div>${why(m,two)}${bar(m.p,two)}${confRow(m)}${ps}${dl}<div class="pk">Most likely: <b>${esc(fav(m))}</b> (${pc(Math.max(...m.p))})${m.new?' · new team, less certain':''}</div>${mk}${pm}</article>`;
+ return `<article class="m"><div class="row"><span>${esc(m.lg)}</span><span>${esc(m.round||k)}</span></div><div class="tm"><span>${esc(m.h)}</span><em>v</em><span>${esc(m.a)}</span><button class="info" type="button" aria-expanded="false" aria-label="How we got this prediction">i</button></div>${why(m,two)}${bar(m.p,two)}${confRow(m)}${ps}${dl}${(m.facts||[]).length?`<div class="notes"><b>What stands out</b><ul>${m.facts.slice(0,5).map(x=>`<li>${esc(x[2])}</li>`).join('')}</ul></div>`:''}<div class="pk">Most likely: <b>${esc(fav(m))}</b> (${pc(Math.max(...m.p))})${m.new?' · new team, less certain':''}</div>${mk}${pm}</article>`;
 }
 // Free account: win chances and the confidence rating, without the detail.
 function liteCard(m,two){
@@ -350,10 +358,11 @@ const HG={b:'blinkers',v:'visor',t:'tongue tie',h:'hood',p:'cheekpieces'};
 const gear=h=>h?(/^[bvthp]+$/i.test(h)?[...h.toLowerCase()].map(c=>HG[c]).join(', '):h):'';
 const OPEN=new Set(); // racecourses and races the visitor has opened, kept when the page redraws
 const opn=k=>`data-k="${esc(k)}"${OPEN.has(k)?' open':''}`;
-function runnerRow(u,top){
+function runnerRow(u,top,sp){
  const facts=[['Form',u.form],['Official rating',u.or],['Weight',stone(u.lbs)],['Age and sex',[u.age,u.sex].filter(Boolean).join('-year-old ')],['Draw',u.draw],['Last ran',u.days!=null?(u.days==1?'1 day ago':u.days+' days ago'):''],['Headgear',gear(u.hg)],['Trainer',u.tr],['Owner',u.own],['Sire',u.sire],['Dam',u.dam]].filter(f=>f[1]!=null&&f[1]!=='');
- return `<li><details><summary><span class="no" aria-label="Number ${esc(u.no)}">${esc(u.no)}</span><span class="who"><b>${esc(u.h)}</b>${top?' <span class="badge">Favourite</span>':''}<small>${esc([u.j,u.form&&('form '+u.form),u.or&&('rated '+u.or)].filter(Boolean).join(' · '))}</small></span><span class="pr"><b>${odds(u.p)}</b><small>${pc(u.p)}</small></span><span class="rb"><i style="width:${(u.p||0)*100}%"></i></span></summary><dl>${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl></details></li>`;
+ return `<li><details><summary><span class="no" aria-label="Number ${esc(u.no)}">${esc(u.no)}</span><span class="who"><b>${esc(u.h)}</b>${top?' <span class="badge">Favourite</span>':''}${sp?' <span class="badge dark">Special pick</span>':''}<small>${esc([u.j,u.form&&('form '+u.form),u.or&&('rated '+u.or)].filter(Boolean).join(' · '))}</small></span><span class="pr"><b>${odds(u.p)}</b><small>${pc(u.p)}</small></span><span class="rb"><i style="width:${(u.p||0)*100}%"></i></span></summary><dl>${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl></details></li>`;
 }
+const isSp=(r,u)=>((D.specials&&D.specials.open)||[]).some(p=>p.sport=='racing'&&p.lg==r.course&&p.name==u.h&&p.t==Date.parse(r.dt));
 function raceSection(r){
  const f=r.runners[0],gone=r.dt&&new Date(r.dt)<new Date();
  const info=[r.pattern,r.cls,r.type,r.dist?r.dist.replace(/\.0$/,'')+' furlongs':'',r.going,r.surf=='AW'?'All-weather':r.surf,r.age,r.band?'rated '+r.band:'',r.prize?r.prize+' to the winner':'',r.runners.length+' runners'].filter(Boolean);
@@ -361,7 +370,7 @@ function raceSection(r){
  <p class="small">${info.map(esc).join(' · ')}</p>
  ${f?`<div class="favbox"><span class="no">${esc(f.no)}</span><div><small>Our favourite</small><b>${esc(f.h)}</b></div><div class="pr"><small>Our odds</small><b>${odds(f.p)}</b><small>${pc(f.p)} chance</small></div></div>`:''}
  ${(r.notes||[]).length?`<div class="notes"><b>What stands out</b><ul>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
- <ol>${r.runners.map((u,k)=>runnerRow(u,k==0)).join('')}</ol>${(r.nr||[]).length?`<p class="small">Not running: ${esc(r.nr.join(', '))}</p>`:''}</details>`;
+ <ol>${r.runners.map((u,k)=>runnerRow(u,k==0,isSp(r,u))).join('')}</ol>${(r.nr||[]).length?`<p class="small">Not running: ${esc(r.nr.join(', '))}</p>`:''}</details>`;
 }
 function courseSection(d,c,R){
  const t=R.map(offT);
@@ -385,6 +394,30 @@ function renderRacing(s){
 }
 $('list').addEventListener('click',e=>{const a=e.target.closest('[data-day]');if(a){e.preventDefault();$('day-'+a.dataset.day).scrollIntoView()}});
 $('list').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
+/* --- special picks: our best pick and the outsiders we fancy, per sport --- */
+const near=p=>{const n=Math.round(1/p);return n>=3?`about 1 in ${n}`:''};
+const spPrice=p=>odds(1/p.price),spSrc={bookmakers:"Bookmakers' odds",polymarket:'Polymarket price',ours:'Our odds'};
+function spCard(p){
+ const race=p.sport=='racing',T=new Date(p.t).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Dublin'}),D0=new Date(p.t).toLocaleDateString('en-CA',{timeZone:'Europe/Dublin'}),gone=p.t<Date.now();
+ const who=race?`no. ${esc(p.no)}, ${esc(p.name)}`:esc(p.name);
+ return `<article class="sp${p.kind=='best'?' best':''}"><div class="row"><span>${esc([...new Set([ORDER.find(o=>o[0]==p.sport)[1],p.lg])].join(' · '))}</span><span>${esc(dLong(D0).split(/[ ,]/)[0])} ${T}</span></div>
+ <h4>${p.kind=='best'?'Our best pick:':'We fancy'} ${who}${race?', to win':' to beat '+esc(p.side?p.h:p.a)}</h4>
+ <p class="small">${race?esc([p.race,p.j].filter(Boolean).join(' · ')):esc(p.h)+' v '+esc(p.a)}${gone?' · <b>Started, waiting for the result</b>':''}</p>
+ <div class="sprice"><div><small>${spSrc[p.src]}</small><b>${spPrice(p)}</b></div><div><small>Our chance</small><b>${pc(p.p)}</b>${near(p.p)?`<small>${near(p.p)}</small>`:''}</div></div>
+ ${p.why.length?`<b class="lbl">Why we like it</b><ul>${p.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${p.against.length?`<b class="lbl">Against it</b><ul class="ag">${p.against.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</article>`;
+}
+function renderSpecials(){
+ const S=D.specials;$('specials').hidden=!S;if(!S)return;
+ const B=S.open.filter(p=>p.kind=='best'),O=S.open.filter(p=>p.kind!='best');
+ $('spSub').textContent='Our best pick and the outsiders we fancy in each sport, with the reasons for and against. Picked from our own numbers and real results, not inside information.';
+ if(full())$('spList').innerHTML=S.open.length?(O.length?`<h3 class="sph">Outsiders we fancy</h3><p class="small">Bigger odds, so most of these lose. The chance on each card says how often to expect a win.</p><div class="grid">${O.map(spCard).join('')}</div>`:'')+(B.length?`<h3 class="sph">Best pick in each sport</h3><div class="grid">${B.map(spCard).join('')}</div>`:''):'<div class="empty">No special picks open right now. New ones are added from about 7 in the morning, and only when something qualifies.</div>';
+ else{const c=ORDER.filter(([k])=>S.counts[k]).map(([k,n])=>{const x=S.counts[k],t=x.best+x.outsider;return `<li><b>${t}</b> ${esc(n)}</li>`}).join(''),tr=D.trial;
+  $('spList').innerHTML=`<div class="splock"><div><span class="badge">Premium</span><h3>${S.n?`${num(S.n)} special ${S.n==1?'pick':'picks'} ready`:'The next special picks are on the way'}</h3>${c?`<ul>${c}</ul>`:''}<p>${S.top>=4?`The biggest-priced one is ${odds(1/S.top)}. `:''}${!D.payments?'Premium opens soon.':tr?`Try Premium free for ${TD()} days, then ${per('monthly')} or ${per('yearly')}. Cancel any time.`:`${per('monthly')} or ${per('yearly')}. Cancel any time.`}</p></div><a class="btn" href="#pricing">${tr&&D.payments?'Try Premium free':'See Premium'} <span class="ar" aria-hidden="true">→</span></a></div>`}
+ // the record, for everyone
+ const T=Object.values(S.totals),sum=k=>{const t=Object.entries(S.totals).filter(([n])=>n.endsWith('-'+k)).map(x=>x[1]);return t.reduce((a,x)=>({n:a.n+x.n,won:a.won+x.won,exp:a.exp+x.exp}),{n:0,won:0,exp:0})};
+ const line=(k,l)=>{const x=sum(k);return x.n?`<div><strong>${x.won} of ${x.n}</strong>${l} won. Our chances said about ${x.exp<10?x.exp.toFixed(1):Math.round(x.exp)}</div>`:''};
+ $('spPast').innerHTML=T.length||S.past.length?`<h3 class="sph">How special picks have done</h3><div class="big4">${line('best','best picks')}${line('outsider','outsiders')}</div><details class="spres"><summary>See the latest results</summary><div class="res">${S.past.map(p=>`<div><span>${p.sport=='racing'?'No. '+esc(p.no)+', ':''}${esc(p.name)}, ${spPrice(p)}<br><small>${esc(p.lg)} · ${esc(dShort(p.t))}${p.res?' · '+esc(p.res):''}</small></span><span class="${p.status=='won'?'ok':p.status=='lost'?'no':''}">${p.status=='won'?'Won':p.status=='lost'?'Lost':'Void'}</span></div>`).join('')}</div></details>`:'<p class="small">Every special pick is settled here for everyone to see, winners and losers.</p>';
+}
 /* --- track record --- */
 function renderRecord(){
  const s=sec();
@@ -503,7 +536,7 @@ async function load(){
  if(window.__PREVIEW)return window.__pvData();
  const r=await fetch('/api/site',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw new Error(r.status);return r.json();
 }
-function start(d,again){D=d;const h=location.hash.slice(1);if(!again&&ORDER.some(o=>o[0]==h))sport=h;renderTop();renderHero();renderFree();renderCalls();renderOffer();render();window.__toast();if(window.__gameLoad)window.__gameLoad()}
+function start(d,again){D=d;const h=location.hash.slice(1);if(!again&&ORDER.some(o=>o[0]==h))sport=h;renderTop();renderHero();renderSpecials();renderFree();renderCalls();renderOffer();render();window.__toast();if(window.__gameLoad)window.__gameLoad()}
 
 {// Picks game (members)
  const G={data:null,sport:'all',show:20};
