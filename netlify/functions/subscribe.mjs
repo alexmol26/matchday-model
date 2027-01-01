@@ -1,11 +1,12 @@
 // Start the free trial or a subscription: POST {plan: 'monthly'|'yearly', adult, startNow}.
 // Sends a signed-in account to Stripe's secure page. The first trial is free; a later subscription starts paid.
-import { stripe, stripeKey, json, body, origin, PLANS, trialDays, eur, stripeProblem } from '../lib/auth.mjs';
+import { isAdmin, stripe, stripeKey, json, body, origin, PLANS, trialDays, eur, stripeProblem } from '../lib/auth.mjs';
 import { current, hasAccess } from '../lib/users.mjs';
 import { catalog } from '../lib/billing.mjs';
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
   const u = await current(req); if (!u) return json({ error: 'Create an account or sign in first.', signin: true }, 401);
+  if (isAdmin(u)) return json({ error: 'Your account already has Premium for good, so there is nothing to pay.' }, 409);
   if (hasAccess(u)) return json({ error: 'You already have a subscription. You can change or cancel it from your account.' }, 409);
   if (!stripeKey()) return json({ error: 'Subscriptions are not open yet.' }, 503);
   const b = await body(req); if (!b) return json({ error: 'Bad request' }, 400);
