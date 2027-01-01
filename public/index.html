@@ -134,7 +134,7 @@
  <div class="steps4">
   <div><h3>Football</h3><p>Each team gets attack and defence ratings learned from goals and bookmaker prices, with recent games counting more. Where a game has bookmaker prices, its expected goals are 75% prices and 25% our ratings, because that mix tested best. A Poisson model then gives the chance of every scoreline.</p></div>
   <div><h3>NFL, NBA, NHL and rugby</h3><p>Each team gets an offence and defence rating from points scored and conceded, with home advantage and recent games weighted more. For the NFL, where moneylines exist, the final chance is 70% prices and 30% our ratings.</p></div>
-  <div><h3>Horse racing</h3><p>Each runner is scored on official rating against the field, recent finishing positions and time off. Scores become win chances that add up to 100%, and the weights are re-learned once 150 races have results.</p></div>
+  <div><h3>Horse racing</h3><p>Each runner is scored on official rating after the weight it carries, recent finishing positions and time off. Scores become win chances that add up to 100%, and the weights are re-learned once 150 races have results.</p></div>
   <div><h3>Tested fairly</h3><p>Each week the model is refitted using only games already played, then predicts the next week. We also tested machine-learning models on two seasons of games; they were no more accurate, so we kept the simpler model.</p></div>
  </div>
 </div></section>

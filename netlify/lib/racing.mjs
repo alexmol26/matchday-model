@@ -1,9 +1,11 @@
 // Horse racing (UK & Ireland) from The Racing API's free plan: today's/tomorrow's racecards and today's results.
-// Each runner gets a score from official rating, recent form and time off; scores become win chances (softmax).
+// Each runner gets a score from official rating less the weight it carries, recent form and time off; scores become win chances (softmax).
+// FV marks how the scores were worked out. Races scored an older way keep their track record but are not learned from.
 // Once enough results are stored, the weights are re-learned from them (conditional logit).
 import { get, r3 } from './util.mjs';
 export const DEFAULT_W = [0.9, 1.2, -0.25, -0.35];
-const FEAT = ['Official rating vs field (per 10 lb)', 'Recent form', 'Long break (90+ days)', 'No form shown'];
+const FV = 2;
+const FEAT = ['Official rating after weight carried, vs field (per 10 lb)', 'Recent form', 'Long break (90+ days)', 'No form shown'];
 
 function auth() { const u = process.env.RACING_API_USERNAME, p = process.env.RACING_API_PASSWORD; return u && p ? 'Basic ' + Buffer.from(`${u}:${p}`).toString('base64') : null; }
 export const connected = () => !!auth();
@@ -17,9 +19,11 @@ const detail = (r) => Object.fromEntries(Object.entries({ age: r.age, sex: r.sex
   .filter(([, v]) => v != null && v !== '' && v !== '-'));
 export function features(race) {
   const rs = (race.runners || []).filter(live); const ors = rs.map((r) => parseFloat(r.ofr)).filter((x) => x > 0); const mean = ors.length ? ors.reduce((a, b) => a + b, 0) / ors.length : 0;
-  return rs.map((r) => { const or = parseFloat(r.ofr); const form = String(r.form || '').replace(/[^0-9PFURBS]/gi, '').toUpperCase().slice(-3).split('').map(posScore).filter((x) => x != null);
+  // In a handicap better horses carry more weight to cancel their higher rating, so a rating only counts after taking the weight off.
+  const rated = rs.filter((r) => parseFloat(r.ofr) > 0), lbs = rated.map((r) => parseFloat(r.lbs)), wOk = lbs.length > 0 && lbs.every((x) => x > 0); const meanLb = wOk ? lbs.reduce((a, b) => a + b, 0) / lbs.length : 0;
+  return rs.map((r) => { const or = parseFloat(r.ofr); const extra = wOk ? parseFloat(r.lbs) - meanLb : 0; const form = String(r.form || '').replace(/[^0-9PFURBS]/gi, '').toUpperCase().slice(-3).split('').map(posScore).filter((x) => x != null);
     const f = form.length ? form.reduce((a, b) => a + b, 0) / form.length : 0; const days = parseInt(r.last_run, 10);
-    return { h: r.horse, id: r.horse_id, no: r.number, j: r.jockey, tr: r.trainer, form: r.form || '', d: detail(r), x: [or > 0 && ors.length > 1 ? (or - mean) / 10 : 0, f, days > 90 ? 1 : 0, form.length ? 0 : 1] }; });
+    return { h: r.horse, id: r.horse_id, no: r.number, j: r.jockey, tr: r.trainer, form: r.form || '', d: detail(r), x: [or > 0 && ors.length > 1 ? (or - mean - extra) / 10 : 0, f, days > 90 ? 1 : 0, form.length ? 0 : 1] }; });
 }
 export function probs(xs, w) { const s = xs.map((x) => Math.exp(x.reduce((a, v, i) => a + v * w[i], 0))); const t = s.reduce((a, b) => a + b, 0); return s.map((v) => v / t); }
 
@@ -40,7 +44,7 @@ export async function refreshRacing(log, now) {
     try { const j = await api(`/v1/racecards/free?day=${day}&region_codes=${reg}`);
       for (const rc of j.racecards || []) { const old = races[rc.race_id]; const runners = features(rc);
         if (old) for (const u of runners) { const o = old.runners.find((v) => v.id === u.id); if (o?.p != null) u.p = o.p; } // keep the chances shown before the race
-        races[rc.race_id] = { id: rc.race_id, date: rc.date, off: rc.off_time, dt: rc.off_dt, course: rc.course, region: rc.region, name: rc.race_name, dist: rc.distance_f, type: rc.type, cls: rc.race_class, going: rc.going, surf: rc.surface, prize: rc.prize, pattern: rc.pattern, age: rc.age_band, band: rc.rating_band, nr: (rc.runners || []).filter((r) => /^NR/i.test(String(r.number || ''))).map((r) => r.horse), runners, win: old?.win ?? null, status: rc.race_status || '' }; }
+        races[rc.race_id] = { id: rc.race_id, fv: FV, date: rc.date, off: rc.off_time, dt: rc.off_dt, course: rc.course, region: rc.region, name: rc.race_name, dist: rc.distance_f, type: rc.type, cls: rc.race_class, going: rc.going, surf: rc.surface, prize: rc.prize, pattern: rc.pattern, age: rc.age_band, band: rc.rating_band, nr: (rc.runners || []).filter((r) => /^NR/i.test(String(r.number || ''))).map((r) => r.horse), runners, win: old?.win ?? null, status: rc.race_status || '' }; }
     } catch (e) { errors.push(String(e.message || e)); }
     await new Promise((r) => setTimeout(r, 1100)); // free plan: 1 request per second
   }
@@ -54,7 +58,7 @@ export async function refreshRacing(log, now) {
   for (const k of Object.keys(races)) if (races[k].date < cutoff) delete races[k];
   const today = new Date(now).toISOString().slice(0, 10);
   for (const r of Object.values(races)) if (r.date < today) for (const u of r.runners) delete u.d;
-  const all = Object.values(races); const learned = learn(all); const w = learned || DEFAULT_W;
+  const all = Object.values(races); const learned = learn(all.filter((r) => r.fv === FV)); const w = learned || DEFAULT_W;
   // track record uses the probabilities that were shown before each race (stored at prediction time)
   for (const r of all) { if (!r.shown && r.win == null) { const p = probs(r.runners.map((u) => u.x), w); r.runners.forEach((u, i) => (u.p = r3(p[i]))); } if (r.win != null && !r.shown) r.shown = true; }
   return { races, w, learned: !!learned, errors };
@@ -66,7 +70,7 @@ export function notes(r, c) {
   const s = rs.slice().sort((a, b) => (b.p || 0) - (a.p || 0)); const gap = (s[0].p || 0) - (s[1].p || 0);
   out.push(gap >= 0.15 ? `${s[0].h} stands out: ${Math.round(gap * 100)} points clear of ${s[1].h} in our chances.` : gap < 0.03 ? `Very open: almost nothing between ${s[0].h} and ${s[1].h} in our chances.` : `${s[1].h} is the main danger to ${s[0].h} in our chances.`);
   const o = rs.filter((u) => u.d?.or).sort((a, b) => b.d.or - a.d.or);
-  if (o.length > 1 && o[0].d.or > o[1].d.or) out.push(`${o[0].h} has the highest official rating (${o[0].d.or}), ${o[0].d.or - o[1].d.or} lb above the next best.`);
+  if (!r.band && o.length > 1 && o[0].d.or > o[1].d.or) out.push(`${o[0].h} has the highest official rating (${o[0].d.or}), ${o[0].d.or - o[1].d.or} lb above the next best.`);
   const last = (u) => String(u.form).replace(/[^0-9PFURBS]/gi, '').slice(-1);
   const won = rs.filter((u) => last(u) === '1').map((u) => u.h);
   if (won.length) out.push(won.length <= 3 ? `Won last time out: ${won.join(', ')}.` : `${won.length} of the ${rs.length} runners won last time out.`);
