@@ -34,12 +34,13 @@ export async function refreshRacing(log, now) {
   for (const day of ['today', 'tomorrow']) for (const reg of ['gb', 'ire']) {
     try { const j = await api(`/v1/racecards/free?day=${day}&region_codes=${reg}`);
       for (const rc of j.racecards || []) { const old = races[rc.race_id]; const runners = features(rc);
+        if (old) for (const u of runners) { const o = old.runners.find((v) => v.id === u.id); if (o?.p != null) u.p = o.p; } // keep the chances shown before the race
         races[rc.race_id] = { id: rc.race_id, date: rc.date, off: rc.off_time, dt: rc.off_dt, course: rc.course, region: rc.region, name: rc.race_name, dist: rc.distance_f, type: rc.type, cls: rc.race_class, going: rc.going, runners, win: old?.win ?? null, status: rc.race_status || '' }; }
     } catch (e) { errors.push(String(e.message || e)); }
     await new Promise((r) => setTimeout(r, 1100)); // free plan: 1 request per second
   }
   for (const reg of ['gb', 'ire']) {
-    try { const j = await api(`/v1/results/today/free?region=${reg}`);
+    try { const j = await api(`/v1/results/today/free?region=${reg}&limit=100`);
       for (const rs of j.results || []) { const race = races[rs.race_id]; if (!race) continue; const w = (rs.runners || []).find((u) => String(u.position) === '1'); if (w) race.win = w.horse_id; }
     } catch (e) { errors.push(String(e.message || e)); }
     await new Promise((r) => setTimeout(r, 1100));
@@ -61,7 +62,7 @@ export function racingSection(state, now) {
   const upcoming = all.filter((r) => r.date >= today && r.win == null).sort((a, b) => (a.date + (a.dt || a.off)).localeCompare(b.date + (b.dt || b.off)))
     .map((r) => ({ date: r.date, off: r.off, dt: r.dt, course: r.course, region: r.region, name: r.name, dist: r.dist, type: r.type, cls: r.cls, going: r.going,
       runners: r.runners.map((u) => ({ h: u.h, no: u.no, j: u.j, tr: u.tr, form: u.form, p: u.p })).sort((a, b) => (b.p || 0) - (a.p || 0)) }));
-  const recent = graded.sort((a, b) => (b.date + b.off).localeCompare(a.date + a.off)).slice(0, 24).map((r) => { const s = r.runners.slice().sort((a, b) => (b.p || 0) - (a.p || 0)); const w = r.runners.find((u) => u.id === r.win); return { date: r.date, off: r.off, course: r.course, pick: s[0].h, pickP: s[0].p, winner: w?.h || '?', winP: w?.p ?? null, ok: s[0].id === r.win }; });
+  const recent = graded.sort((a, b) => (b.date + (b.dt || b.off)).localeCompare(a.date + (a.dt || a.off))).slice(0, 24).map((r) => { const s = r.runners.slice().sort((a, b) => (b.p || 0) - (a.p || 0)); const w = r.runners.find((u) => u.id === r.win); return { date: r.date, off: r.off, course: r.course, pick: s[0].h, pickP: s[0].p, winner: w?.h || '?', winP: w?.p ?? null, ok: s[0].id === r.win }; });
   return { sport: 'racing', name: 'Horse racing', connected: true, updated: new Date(now).toISOString(), weights: state.w, features: FEAT, learned: state.learned,
     track: { n, hit: n ? r3(hit / n) : null, top3: n ? r3(top3 / n) : null, pWin: n ? r3(pw / n) : null, base: n ? r3(base / n) : null }, upcoming, recent };
 }
