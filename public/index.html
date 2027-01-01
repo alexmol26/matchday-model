@@ -277,8 +277,8 @@ function ghost(n){return `<div class="ghostcards" aria-hidden="true"><div class=
 function lockPanel(){const tr=D.trial;$('locked').innerHTML=full()||!signed()?'':`<div class="lockstrip"><div><h3>Want the predicted score and the reasoning?</h3><p style="color:var(--onmute);margin:6px 0 0">Premium adds predicted scores, goals and margins, how we got each prediction, bookmaker and Polymarket prices and horse racing.${tr&&D.payments?` Free for ${TD()} days.`:''}</p></div><a class="btn" href="#pricing">${tr&&D.payments?'Try Premium free':'See Premium'} <span class="ar" aria-hidden="true">→</span></a></div>`}
 function gatePanel(n,what){
  const out=!signed(),tr=D.trial;
- const ready=n?`${num(n)} ${what||'predictions are'} ready for the next fortnight. `:'';
- const body=out?`<span class="badge">Free account</span><h3>Join free to see every game's win chances</h3><p>${ready}A free account shows the win chances for every game in every sport, plus the picks game. No card needed.</p><button class="btn" type="button" data-auth="signup" data-intent="free">Join free <span class="ar" aria-hidden="true">→</span></button><div class="alt">Already have an account? <button type="button" data-auth="signin">Sign in</button></div>`
+ const ready=n?`${num(n)} ${what||'predictions are'} ready for ${what?'today and tomorrow':'the next fortnight'}. `:'';
+ const body=out?`<span class="badge">Free account</span><h3>Join free to see every game's win chances</h3><p>${ready}A free account shows the win chances for every game in every sport, plus the picks game. No card needed.${what?' Horse racing itself is in Premium.':''}</p><button class="btn" type="button" data-auth="signup" data-intent="free">Join free <span class="ar" aria-hidden="true">→</span></button><div class="alt">Already have an account? <button type="button" data-auth="signin">Sign in</button></div>`
   :`<span class="badge">${tr&&D.payments?TD()+' days free':'Premium'}</span><h3>${what?'Horse racing is in Premium':'This is in Premium'}</h3><p>${ready}${!D.payments?'Premium opens soon.':tr?`Try Premium free for ${TD()} days, then ${per('monthly')} or ${per('yearly')}. Cancel any time.`:`${per('monthly')} or ${per('yearly')}. Cancel any time.`}</p><a class="btn" href="#pricing">${tr?'Try Premium free':'See Premium'} <span class="ar" aria-hidden="true">→</span></a>`;
  $('list').innerHTML=`<div class="gated">${ghost(6)}<div class="gatecard">${body}</div></div>`;$('locked').innerHTML='';
 }
@@ -341,16 +341,45 @@ function renderFree(){
  $('freeList').innerHTML=F.length?`<div class="grid">${F.map(m=>card(m,m.sport!='football').replace('<div class="row"><span>',`<div class="row"><span>${esc(dLong(m.ld).split(/[ ,]/)[0])} · `)).join('')}</div>`:'';
 }
 $('freeList').addEventListener('click',e=>{const b=e.target.closest('.info');if(!b)return;const p=b.closest('.m').querySelector('.bub');const o=b.getAttribute('aria-expanded')!='true';b.setAttribute('aria-expanded',o);p.hidden=!o});
+// Our win chance as odds, to the nearest price used on racecourses. Not a bookmaker's price.
+const FRAC=[[1,10],[1,7],[1,5],[1,4],[2,7],[1,3],[2,5],[4,9],[1,2],[8,15],[4,7],[8,13],[4,6],[8,11],[4,5],[5,6],[10,11],[1,1],[11,10],[6,5],[5,4],[11,8],[6,4],[13,8],[7,4],[15,8],[2,1],[9,4],[5,2],[11,4],[3,1],[10,3],[7,2],[4,1],[9,2],[5,1],[11,2],[6,1],[13,2],[7,1],[15,2],[8,1],[9,1],[10,1],[11,1],[12,1],[14,1],[16,1],[18,1],[20,1],[22,1],[25,1],[28,1],[33,1],[40,1],[50,1],[66,1],[80,1],[100,1]];
+const odds=p=>{if(!p)return '–';const q=FRAC.reduce((m,f)=>Math.abs(f[1]/(f[0]+f[1])-p)<Math.abs(m[1]/(m[0]+m[1])-p)?f:m);return q[0]==q[1]?'Evens':q[0]+'/'+q[1]};
+const offT=r=>{const t=r.dt?new Date(r.dt):null;return t&&!isNaN(t)?t.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Dublin'}):r.off||''};
+const stone=l=>l?Math.floor(l/14)+'st '+l%14+'lb':'';
+const HG={b:'blinkers',v:'visor',t:'tongue tie',h:'hood',p:'cheekpieces'};
+const gear=h=>h?(/^[bvthp]+$/i.test(h)?[...h.toLowerCase()].map(c=>HG[c]).join(', '):h):'';
+let meet=null;
+function runnerRow(u,top){
+ const facts=[['Form',u.form],['Official rating',u.or],['Weight',stone(u.lbs)],['Age and sex',[u.age,u.sex].filter(Boolean).join('-year-old ')],['Draw',u.draw],['Last ran',u.days!=null?(u.days==1?'1 day ago':u.days+' days ago'):''],['Headgear',gear(u.hg)],['Trainer',u.tr],['Owner',u.own],['Sire',u.sire],['Dam',u.dam]].filter(f=>f[1]!=null&&f[1]!=='');
+ return `<li><details><summary><span class="no" aria-label="Number ${esc(u.no)}">${esc(u.no)}</span><span class="who"><b>${esc(u.h)}</b>${top?' <span class="badge">Favourite</span>':''}<small>${esc([u.j,u.form&&('form '+u.form),u.or&&('rated '+u.or)].filter(Boolean).join(' · '))}</small></span><span class="pr"><b>${odds(u.p)}</b><small>${pc(u.p)}</small></span><span class="rb"><i style="width:${(u.p||0)*100}%"></i></span></summary><dl>${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl></details></li>`;
+}
+function raceSection(r,i){
+ const f=r.runners[0],gone=r.dt&&new Date(r.dt)<new Date();
+ const info=[r.pattern,r.cls,r.type,r.dist?r.dist.replace(/\.0$/,'')+' furlongs':'',r.going,r.surf=='AW'?'All-weather':r.surf,r.age,r.band?'rated '+r.band:'',r.prize?r.prize+' to the winner':'',r.runners.length+' runners'].filter(Boolean);
+ return `<section class="racesec" id="race-${i}" aria-labelledby="race-h-${i}"><header><span class="offt">${esc(offT(r))}</span><div><h3 id="race-h-${i}">${esc(r.name)}</h3><small>${info.map(esc).join(' · ')}${gone?' · <b>Started, waiting for the result</b>':''}</small></div></header>
+ ${f?`<div class="favbox"><span class="no">${esc(f.no)}</span><div><small>Our favourite</small><b>${esc(f.h)}</b></div><div class="pr"><small>Our odds</small><b>${odds(f.p)}</b><small>${pc(f.p)} chance</small></div></div>`:''}
+ ${(r.notes||[]).length?`<div class="notes"><b>What stands out</b><ul>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
+ <ol>${r.runners.map((u,k)=>runnerRow(u,k==0)).join('')}</ol>${(r.nr||[]).length?`<p class="small">Not running: ${esc(r.nr.join(', '))}</p>`:''}</section>`;
+}
 function renderRacing(s){
  $('chips').innerHTML='';$('secTitle').textContent='Horse racing: UK and Ireland';
  if(!s.connected){$('secNote').textContent='';$('list').innerHTML='<div class="empty">Racecards switch on once the racing data account is connected. Until then there are no racing predictions, rather than made-up ones.</div>';$('locked').innerHTML='';return}
  const up=s.upcoming||[];
- $('secNote').textContent=`${up.length+(s.locked||0)} races today and tomorrow. Updated ${dShort(s.updated)}.`;
+ $('secNote').textContent=`${up.length+(s.locked||0)} races today and tomorrow. Updated ${dShort(s.updated)}, ${new Date(s.updated).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Dublin'})}. Times are Irish time.`;
  if(!full())return gatePanel(up.length+(s.locked||0),'races are');
- const days=[...new Set(up.map(r=>r.date))];
- $('list').innerHTML=days.map(d=>`<div class="day">${esc(dLong(d))}</div><div class="grid">${up.filter(r=>r.date==d).map(r=>`<article class="race"><div style="display:flex;justify-content:space-between;color:var(--mute);font-size:13px"><span>${esc(r.course)}</span><span>${esc(r.off)}</span></div><h3 style="margin:6px 0 2px;font-size:20px">${esc(r.name)}</h3><small>${esc([r.dist?r.dist+'f':'',r.type,r.cls,r.going].filter(Boolean).join(' · '))}</small><ol>${r.runners.slice(0,6).map(u=>`<li><span>${esc(u.h)}<br><small>${esc([u.j,u.form&&('form '+u.form)].filter(Boolean).join(' · '))}</small></span><b>${pc(u.p)}</b><span class="rb"><i style="width:${(u.p||0)*100}%"></i></span></li>`).join('')}</ol>${r.runners.length>6?`<small>+ ${r.runners.length-6} more runners</small>`:''}</article>`).join('')}</div>`).join('')||(s.locked?'':'<div class="empty">No UK or Irish racecards for today or tomorrow yet.</div>');
- lockPanel();
+ // one racecourse at a time, every race on its card in full
+ const key=r=>r.date+'|'+r.course,keys=[...new Set(up.map(key))],days=[...new Set(up.map(r=>r.date))];
+ if(!keys.includes(meet))meet=keys[0]||null;
+ const M=up.filter(r=>key(r)==meet);
+ $('list').innerHTML=!M.length?'<div class="empty">No UK or Irish racecards for today or tomorrow yet.</div>'
+  :days.map(d=>`<div class="meetday"><b>${esc(dLong(d))}</b><div class="chips" role="group" aria-label="Racecourses, ${esc(dLong(d))}">${keys.filter(k=>k.startsWith(d+'|')).map(k=>`<button type="button" data-meet="${esc(k)}" aria-pressed="${k==meet}">${esc(k.slice(11))}</button>`).join('')}</div></div>`).join('')
+  +`<div class="day">${esc(M[0].course)}, ${esc(dLong(M[0].date))}</div><nav class="times" aria-label="Race times">${M.map((r,i)=>`<a href="#race-${i}" data-race="${i}">${esc(offT(r))}</a>`).join('')}</nav><p class="small">Tap a runner for its full details. Our odds are our own win chances written as odds. They are not bookmaker prices.</p>`
+  +M.map(raceSection).join('');
+ $('locked').innerHTML='';
 }
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-meet]'),a=e.target.closest('[data-race]');
+ if(b){meet=b.dataset.meet;renderList();[...$('list').querySelectorAll('[data-meet]')].find(x=>x.dataset.meet==meet)?.focus({preventScroll:true})}
+ if(a){e.preventDefault();$('race-'+a.dataset.race).scrollIntoView()}});
 /* --- track record --- */
 function renderRecord(){
  const s=sec();
