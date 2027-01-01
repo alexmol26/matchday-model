@@ -1,6 +1,7 @@
 import { fit, predict, backtest, marketXG, implied, blend, DAY } from './football.mjs';
 import { LEAGUES } from './football-source.mjs';
 import { r3, iso, scorecard, calibration } from './util.mjs';
+import { gameFacts, formOf, gapFacts } from './facts.mjs';
 
 // football-data.co.uk uses short names; show fuller ones on the site.
 const SHOW = { 'Man United': 'Manchester United', 'Man City': 'Manchester City', "Nott'm Forest": 'Nottingham Forest', 'Sheffield Weds': 'Sheffield Wednesday', 'Peterboro': 'Peterborough', 'Bristol Rvs': 'Bristol Rovers',
@@ -27,8 +28,11 @@ export function buildFootball(games, fixtures, now, cache, budgetMs = 15000) {
     const M = fit(ms, now);
     const past = ms.filter((g) => g.t < now); const tc = {}; for (const g of past) { tc[g.h] = (tc[g.h] || 0) + 1; tc[g.a] = (tc[g.a] || 0) + 1; }
     const why = { n: past.length, odds: past.filter((g) => g.oH > 1).length, from: past.length ? iso(past[0].t) : null };
-    const fx = fixtures.filter((f) => f.lg === L.code).map((f) => { const o = f.odds || []; const mk = f.odds ? implied(o[0], o[1], o[2]) : null; const p = blend(predict(M, f.h, f.a), mk ? marketXG({ oH: o[0], oD: o[1], oA: o[2], oO: o[3], oU: o[4] }) : null);
-      return { date: f.date, time: f.time, h: show(f.h), a: show(f.a), p: [r3(p.pH), r3(p.pD), r3(p.pA)], xg: [Math.round(p.xh * 100) / 100, Math.round(p.xa * 100) / 100], o25: r3(p.o25), btts: r3(p.btts), score: p.score, sp: r3(p.sp), why: [tc[f.h] || 0, tc[f.a] || 0], mk: mk && mk.map(r3), mb: !!p.mb, new: !M.A[f.h] || !M.A[f.a] }; });
+    const played = past.map((g) => ({ t: g.t, h: g.h, a: g.a, hs: g.hg, as: g.ag }));
+    const fx = fixtures.filter((f) => f.lg === L.code).map((f) => { const o = f.odds || []; const mk = f.odds ? implied(o[0], o[1], o[2]) : null; const own = predict(M, f.h, f.a), t = Date.parse(f.date); const p = blend(own, mk ? marketXG({ oH: o[0], oD: o[1], oA: o[2], oO: o[3], oU: o[4] }) : null);
+      return { date: f.date, time: f.time, h: show(f.h), a: show(f.a), p: [r3(p.pH), r3(p.pD), r3(p.pA)], xg: [Math.round(p.xh * 100) / 100, Math.round(p.xa * 100) / 100], o25: r3(p.o25), btts: r3(p.btts), score: p.score, sp: r3(p.sp), why: [tc[f.h] || 0, tc[f.a] || 0], mk: mk && mk.map(r3), mb: !!p.mb, new: !M.A[f.h] || !M.A[f.a],
+        ...(mk ? { od: o.slice(0, 3), own: [r3(own.pH), r3(own.pD), r3(own.pA)] } : {}),
+        ...(t < now + 7 * DAY ? { fm: formOf({ t, h: f.h, a: f.a, played }), facts: [...gapFacts([own.pH, own.pD, own.pA], mk, show(f.h), show(f.a)), ...gameFacts({ code: L.code, t, h: f.h, a: f.a, played, name: show })] } : {}) }; });
     leagues.push({ code: L.code, name: L.name, country: L.country, track: sc, bins: calibration(rows), rows: rows.map((r) => ({ p: r.p, o: r.o, mk: r.mk, odds: r.odds })), recent, fixtures: fx, why, dataTo: ms.length ? iso(ms[ms.length - 1].t) : null });
   }
   // combined football scorecard

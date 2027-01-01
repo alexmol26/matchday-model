@@ -1,5 +1,6 @@
 // American football from nflverse (GitHub, includes bookmaker moneylines); basketball, ice hockey and rugby from ESPN scoreboards.
 import { get, pool, DAY, iso } from './util.mjs';
+import { parseInjuries } from './facts.mjs';
 
 export async function loadNFL() {
   const csv = await get('https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv', { timeout: 20000 });
@@ -45,3 +46,7 @@ export async function syncESPN(code, now, archive, { backfill = 25, ahead = 12 }
   return { days, errors, missing, start };
 }
 export const flatten = (days) => { const seen = new Set(), out = []; for (const d of Object.keys(days).sort()) for (const g of days[d]) { if (seen.has(g.id)) continue; seen.add(g.id); out.push(g); } return out.sort((a, b) => a.t - b.t); };
+
+// Who is out or doubtful. Returns null when the list can't be loaded, so games simply show no injury line.
+const INJ = { NFL: 'football/nfl', NBA: 'basketball/nba', NHL: 'hockey/nhl' };
+export async function loadInjuries(code) { try { return parseInjuries(await get(`https://site.api.espn.com/apis/site/v2/sports/${INJ[code]}/injuries`, { type: 'json', timeout: 8000 })); } catch { return null; } }
