@@ -22,3 +22,16 @@ test('predictions survive a refresh and every result on a busy day is graded', a
     assert.equal(sec.upcoming.length, 0); assert.equal(sec.track.n, N); assert.equal(sec.recent[0].winP, before);
   } finally { globalThis.fetch = real; }
 });
+
+test('non-runners and reserves get no chance, and runner details reach the page', async () => {
+  const { features, notes } = await import('../netlify/lib/racing.mjs');
+  const f = features({ runners: [
+    { horse: 'A', horse_id: 'a', number: '1', ofr: '100', form: '21', last_run: '14', lbs: '154', age: '6', sex: 'gelding', jockey: 'J One(7)', trainer: 'T1', draw: '', headgear: 'tp' },
+    { horse: 'B', horse_id: 'b', number: '2', ofr: '-', form: null, last_run: '', lbs: '140', jockey: 'J Two', trainer: 'T2' },
+    { horse: 'C', horse_id: 'c', number: 'NR', ofr: '120' }, { horse: 'D', horse_id: 'd', number: 'R1', ofr: '120' }] });
+  assert.deepEqual(f.map((u) => u.h), ['A', 'B']);
+  assert.equal(f[0].d.lbs, 154); assert.equal(f[0].d.days, 14); assert.equal('draw' in f[0].d, false); assert.equal('or' in f[1].d, false);
+  f[0].p = 0.7; f[1].p = 0.3;
+  const n = notes({ date: 'x', course: 'y', runners: f }, { j: {}, tr: {} });
+  assert.ok(n.some((t) => t === 'Won last time out: A.')); assert.ok(n[0].startsWith('A stands out'));
+});
