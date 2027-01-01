@@ -35,3 +35,11 @@ test('non-runners and reserves get no chance, and runner details reach the page'
   const n = notes({ date: 'x', course: 'y', runners: f }, { j: {}, tr: {} });
   assert.ok(n.some((t) => t === 'Won last time out: A.')); assert.ok(n[0].startsWith('A stands out'));
 });
+
+test('a rating only helps after the weight carried is taken off', async () => {
+  const { features, probs, DEFAULT_W } = await import('../netlify/lib/racing.mjs');
+  const run = (lbs) => { const f = features({ runners: [120, 110, 100].map((or, i) => ({ horse: 'H' + i, horse_id: 'h' + i, number: '' + (i + 1), ofr: '' + or, lbs: lbs[i], form: '5', last_run: '20' })) }); return probs(f.map((u) => u.x), DEFAULT_W); };
+  const handicap = run(['168', '158', '148']); assert.ok(Math.abs(handicap[0] - handicap[2]) < 1e-9); // weights cancel the ratings
+  const level = run(['154', '154', '154']); assert.ok(level[0] > 0.6 && level[0] > level[1] && level[1] > level[2]);
+  const missing = run([undefined, '154', '154']); assert.ok(missing.every(Number.isFinite));
+});
