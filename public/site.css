@@ -335,18 +335,24 @@ footer.slim .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:
 #pmGate .lockstrip{margin:0 0 18px}
 .pmc .pk{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 
-/* horse racing: one section per race */
-.meetday{margin-top:14px}.meetday .chips{margin:8px 0 0}
-.times{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.times a{min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--ink);font-weight:700;text-decoration:none}
-.racesec{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-top:16px;scroll-margin-top:50px}
-.racesec header{display:flex;gap:14px;align-items:flex-start}.racesec header .offt{flex:none;font:800 30px/1 var(--hf)}.racesec h3{font-size:22px;margin:0 0 4px}
-.racesec small{color:var(--mute);font-size:13px}
+/* horse racing: day, racecourse, race, runner */
+.times{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.times a{min-height:42px;display:inline-flex;align-items:center;padding:0 18px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--ink);font-weight:700;text-decoration:none}
+.dayse{margin-top:30px;scroll-margin-top:60px}.dayse h2{border-bottom:4px solid var(--y);padding-bottom:8px;margin:0 0 12px}.dayse h2 small{display:block;font:500 15px/1.5 var(--bf);color:var(--mute);letter-spacing:0;text-transform:none}
+.coursesec{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin-top:10px;overflow:hidden}
+.coursesec summary{cursor:pointer;list-style:none}.coursesec summary::-webkit-details-marker{display:none}
+.coursesec>summary,.racesec>summary{display:flex;gap:14px;align-items:center}.coursesec>summary>div,.racesec>summary>div{flex:1;min-width:0}
+.coursesec>summary{padding:16px 18px}.coursesec>summary h3{font-size:25px;margin:0}
+.coursesec>summary::after,.racesec>summary::after{content:"";flex:none;width:10px;height:10px;margin-right:4px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);rotate:45deg;translate:0 -3px;transition:rotate .2s}
+.coursesec[open]>summary::after,.racesec[open]>summary::after{rotate:225deg;translate:0 3px}
+.coursesec[open]>summary{background:var(--soft)}
+.racesec{border-top:1px solid var(--bd);padding:0 18px}.racesec[open]{padding-bottom:16px}.racesec>summary{padding:14px 0}.racesec .offt{flex:none;font:800 24px/1 var(--hf)}.racesec h4{font-size:18px;margin:0 0 2px}
+.coursesec small{color:var(--mute);font-size:13px}.racesec>summary small b{color:var(--ink)}
 .racesec .no{flex:none;display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:9px;background:#111;color:#ffd400;border:1px solid var(--bd);font:800 18px var(--hf)}
 .racesec .pr{text-align:right;margin-left:auto}.racesec .pr small{display:block}
-.favbox{display:flex;gap:12px;align-items:center;background:#ffd400;color:#111;border-radius:14px;padding:12px 14px;margin:14px 0}.favbox small{color:#3b3200;display:block}.favbox b{font:800 24px/1.1 var(--hf)}.favbox>div{min-width:0}.favbox .pr{flex:none}
+.favbox{display:flex;gap:12px;align-items:center;background:#ffd400;color:#111;border-radius:14px;padding:12px 14px;margin:14px 0}.racesec .favbox small{color:#3b3200;display:block}.favbox b{font:800 24px/1.1 var(--hf)}.favbox>div{min-width:0}.favbox .pr{flex:none}
 .notes{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px}.notes ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 .racesec ol{list-style:none;margin:10px 0 0;padding:0}.racesec ol li{border-bottom:1px solid var(--bd)}.racesec ol li:last-child{border:0}
-.racesec summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;cursor:pointer;list-style:none}.racesec summary::-webkit-details-marker{display:none}
-.racesec .who small{display:block}.racesec summary .pr b{font:800 20px var(--hf)}
+.racesec ol summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0}
+.racesec .who small{display:block}.racesec ol summary .pr b{font:800 20px var(--hf)}
 .racesec .rb{grid-column:1/-1;height:5px;background:var(--soft);border-radius:3px;overflow:hidden}.racesec .rb i{display:block;height:100%;background:var(--y)}
 .racesec dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px 16px;margin:4px 0 14px;font-size:14px}.racesec dt{color:var(--mute);font-size:12px}.racesec dd{margin:0;font-weight:700;overflow-wrap:anywhere}
