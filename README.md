@@ -49,7 +49,7 @@ Environment variables (Netlify > Project configuration > Environment variables):
 - `MONTHLY_PRICE_CENTS`, `YEARLY_PRICE_CENTS`, `TRIAL_DAYS` (optional, defaults 799 / 4999 / 7). Existing subscribers keep their price; a new price applies to new checkouts only.
 - `SESSION_SECRET` (optional): a long random string that signs the sign-in cookie. Without it a random key is made and kept in the `users` Blobs store.
 - `GOOGLE_CLIENT_ID` (optional): shows "Continue with Google". Create a Web client in Google Cloud and add your site address as an authorised JavaScript origin.
-- `ADMIN_EMAILS` (for the dashboard): the email(s) of the owner account(s), comma-separated. Those accounts can open `/admin.html`.
+- `ADMIN_EMAILS` (for the dashboard): the email(s) of the owner account(s), comma-separated. Those accounts can open `/admin.html` and have Premium for good without a subscription.
 
 In Stripe, also:
 

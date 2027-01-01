@@ -5,7 +5,7 @@
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 import { getStore } from '@netlify/blobs';
-import { sessionOf, stripeKey, hasSecret, setStoredSecret, stripe } from './auth.mjs';
+import { sessionOf, stripeKey, hasSecret, setStoredSecret, stripe, isAdmin } from './auth.mjs';
 const scrypt = promisify(crypto.scrypt);
 export const ustore = () => getStore({ name: 'users', consistency: 'strong' });
 const ekey = (email) => 'e/' + crypto.createHash('sha256').update(String(email).trim().toLowerCase()).digest('hex');
@@ -43,12 +43,13 @@ export async function current(req) {
 // Subscriptions. Stripe's statuses that still give access: trialing, active, and past_due (while Stripe retries the card).
 const DAY = 864e5;
 export const LIVE = (status) => ['trialing', 'active', 'past_due'].includes(status);
-export const hasAccess = (u) => !!(u && u.sub && LIVE(u.sub.status) && (!u.sub.periodEnd || u.sub.periodEnd + 2 * DAY > Date.now()));
+// Owner accounts (ADMIN_EMAILS) have Premium for good, with no subscription needed.
+export const hasAccess = (u) => isAdmin(u) || !!(u && u.sub && LIVE(u.sub.status) && (!u.sub.periodEnd || u.sub.periodEnd + 2 * DAY > Date.now()));
 // What the account can see: 'none' (signed out), 'account' (no trial or subscription) or 'premium'.
 // Until payments are switched on, every account sees everything.
 export const tierOf = (u) => (!u ? 'none' : !stripeKey() || hasAccess(u) ? 'premium' : 'account');
 export const pub = (u) => (u ? {
-  email: u.email, google: !!u.google, password: !!u.pw, trialUsed: !!u.trialUsed, access: hasAccess(u),
+  email: u.email, google: !!u.google, password: !!u.pw, trialUsed: !!u.trialUsed, access: hasAccess(u), owner: isAdmin(u),
   sub: u.sub ? { status: u.sub.status, plan: u.sub.plan, cents: u.sub.cents, interval: u.sub.interval, trialEnd: u.sub.trialEnd, periodEnd: u.sub.periodEnd, cancelAt: u.sub.cancelAt } : null,
 } : null);
 
